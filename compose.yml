@@ -1,0 +1,14 @@
+services:
+  jobhunter:
+    build: .
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+      CONFIG_PATH: /app/config/profile.json
+    volumes:
+      - jobhunter-data:/app/data
+      - ./config:/app/config:ro
+    restart: unless-stopped
+    init: true
+volumes:
+  jobhunter-data:

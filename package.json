@@ -1,0 +1,28 @@
+{
+  "name": "jobhunter-ai",
+  "version": "1.2.24",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/index.ts",
+    "once": "npm start -- --once",
+    "dry-run": "npm start -- --once --dry-run",
+    "demo": "npm start -- --demo",
+    "telegram:id": "npm start -- --telegram-id",
+    "telegram:test": "npm start -- --telegram-test",
+    "test": "node --disable-warning=ExperimentalWarning --experimental-strip-types --test test/*.test.ts",
+    "groq:test": "npm start -- --groq-test",
+    "linkedin:login": "npm start -- --linkedin-login",
+    "linkedin:test": "npm start -- --linkedin-test",
+    "groq:replay": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/groq-replay.ts",
+    "telegram:replay": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/telegram-replay.ts",
+    "profile:check": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/profile-check.ts",
+    "linkedin:full": "npm start -- --once --linkedin-full"
+  },
+  "dependencies": {
+    "playwright": "^1.58.0"
+  }
+}

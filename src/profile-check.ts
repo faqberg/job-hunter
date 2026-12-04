@@ -1,0 +1,10 @@
+import {config,env} from './config.ts';
+import {payload} from './ai.ts';
+import {normalize} from './model.ts';
+const c=config();
+const job=normalize({source:'DEMO',id:'1',title:'Backend Developer',url:'https://example.com/jobs/1',description:'Desarrollo de APIs y servicios backend con Java y Node.js. Integración de sistemas y modelos de lenguaje.'})!;
+console.log(JSON.stringify(c.professionalProfile,null,2));
+console.log('Perfil ampliado:',Buffer.byteLength(JSON.stringify(c.professionalProfile),'utf8'),'bytes UTF-8');
+console.log('Solicitud de ejemplo:',Buffer.byteLength(JSON.stringify(payload(job,c)),'utf8'),'bytes UTF-8 (no tokens medidos)');
+console.log('Navegador:',env.LINKEDIN_HEADLESS===undefined||env.LINKEDIN_HEADLESS.toLowerCase()==='true'?'headless':'visible');
+console.log('Diagnóstico local: sin llamadas a Groq, LinkedIn o Telegram.');

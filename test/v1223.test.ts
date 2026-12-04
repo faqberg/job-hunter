@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,rmSync,existsSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';
+import {auditCheckpoint} from '../src/sources/linkedin-checkpoint.ts';
+const read=(p:string)=>JSON.parse(readFileSync(p,'utf8'));
+test('empty interrupted run does not overwrite the last audit',()=>{const d=mkdtempSync(join(tmpdir(),'jh-audit-'));try{const p=join(d,'linkedin-audit.json');writeFileSync(p,'[{"id":"old"}]');auditCheckpoint(d)([]);assert.deepEqual(read(p),[{id:'old'}]);assert.equal(existsSync(join(d,'linkedin-audit-previous.json')),false);}finally{rmSync(d,{recursive:true,force:true});}});
+test('each captured detail persists and previous audit is backed up only once',()=>{const d=mkdtempSync(join(tmpdir(),'jh-audit-'));try{const p=join(d,'linkedin-audit.json');writeFileSync(p,'[{"id":"old"}]');const save=auditCheckpoint(d);save([{id:'1'}]);assert.deepEqual(read(p),[{id:'1'}]);save([{id:'1'},{id:'2'}]);assert.deepEqual(read(p),[{id:'1'},{id:'2'}]);assert.deepEqual(read(join(d,'linkedin-audit-previous.json')),[{id:'old'}]);}finally{rmSync(d,{recursive:true,force:true});}});

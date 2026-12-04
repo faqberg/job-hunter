@@ -1,0 +1,199 @@
+{
+  "intervalMinutes": 60,
+  "maxAgeHours": 24,
+  "allowUnknownDate": false,
+  "minScore": 60,
+  "maxNotificationsPerRun": 12,
+  "spanishOnly": true,
+  "rejectRequiredEnglish": true,
+  "allowUnknownLocation": false,
+  "allowUnknownRemoteEligibility": false,
+  "locations": [
+    "Argentina",
+    "Buenos Aires",
+    "CABA",
+    "Capital Federal",
+    "AMBA",
+    "Gran Buenos Aires",
+    "Latam",
+    "Latinoamérica",
+    "América Latina",
+    "Latin America",
+    "Worldwide",
+    "Anywhere",
+    "Global",
+    "todo el mundo"
+  ],
+  "modalities": [
+    "remote",
+    "hybrid",
+    "unknown"
+  ],
+  "excludeTitles": [
+    "trainee",
+    "pasante",
+    "internship",
+    "practicante",
+    "qa tester",
+    "recruiter",
+    "vendedor",
+    "front end developer",
+    "frontend developer",
+    "desarrollador frontend"
+  ],
+  "roleGroups": [
+    {
+      "name": "Backend",
+      "terms": [
+        "backend",
+        "back end",
+        "back-end",
+        "node.js",
+        "nodejs",
+        "desarrollador java",
+        "java developer",
+        "desarollador java",
+        "developer backend"
+      ]
+    },
+    {
+      "name": "IA aplicada",
+      "terms": [
+        "ai engineer",
+        "ingeniero de ia",
+        "inteligencia artificial",
+        "llm engineer",
+        "generative ai",
+        "genai",
+        "ai developer",
+        "applied ai",
+        "ingeniero de inteligencia artificial",
+        "machine learning engineer"
+      ]
+    },
+    {
+      "name": "Arquitectura e integraciones",
+      "terms": [
+        "solutions architect",
+        "solution architect",
+        "arquitecto de soluciones",
+        "arquitecto de software",
+        "integration engineer",
+        "integraciones",
+        "integration developer",
+        "innovación tecnológica",
+        "integration engineer",
+        "arquitecto ia",
+        "machine learning architect"
+      ]
+    },
+    {
+      "name": "Software / full stack",
+      "terms": [
+        "full stack",
+        "fullstack",
+        "full-stack",
+        "software engineer",
+        "software developer",
+        "desarrollador de software",
+        "desarrollador full stack",
+        "flutter developer",
+        "desarrollador fullstack",
+        "analista de desarrollo",
+        "analista programador",
+        "desarrollador de aplicaciones",
+        "programador",
+        "developer",
+        "desarrollador"
+      ]
+    }
+  ],
+  "skills": [
+    "Node.js",
+    "NodeJS",
+    "TypeScript",
+    "JavaScript",
+    "Java",
+    "SQL Server",
+    "PostgreSQL",
+    "REST",
+    "Express",
+    "Docker",
+    "Flutter",
+    "Angular",
+    "MCP",
+    "RAG",
+    "LLM",
+    "Ollama",
+    "pgvector",
+    "JWT",
+    "Firebase",
+    "Git"
+  ],
+  "preferredSeniority": [],
+  "profileSummary": "Desarrollador full stack y backend con experiencia en sistemas empresariales, Node.js, TypeScript, Java, Flutter, Angular, SQL Server y PostgreSQL. Implementación de agentes LLM, MCP, RAG, embeddings, APIs REST, JWT y Docker. Busca posiciones backend, IA aplicada e integraciones. No asumir experiencia no declarada.",
+  "searchQueries": [
+    "Node.js",
+    "Backend Developer",
+    "AI Engineer",
+    "Inteligencia Artificial",
+    "Solutions Architect",
+    "Integraciones",
+    "Full Stack"
+  ],
+  "linkedin": {
+    "locations": [
+      "Argentina"
+    ],
+    "pagesPerQuery": 1,
+    "maxDetailsPerRun": 50,
+    "delayMs": 4000
+  },
+  "getonboard": {
+    "enabled": true,
+    "pages": 3
+  },
+  "jooble": {
+    "enabled": false,
+    "location": "Argentina",
+    "pagesPerQuery": 1
+  },
+  "boards": [
+    {
+      "provider": "lever",
+      "slug": "coderio",
+      "company": "Coderio",
+      "enabled": true
+    },
+    {
+      "provider": "lever",
+      "slug": "redbee",
+      "company": "redbee",
+      "enabled": true
+    },
+    {
+      "provider": "lever",
+      "slug": "tryjeeves",
+      "company": "Jeeves",
+      "enabled": true
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "clara",
+      "company": "Clara",
+      "enabled": true
+    },
+    {
+      "provider": "greenhouse",
+      "slug": "aspenviewtech",
+      "company": "AspenView Technology Partners",
+      "enabled": true
+    },
+    {
+      "provider": "ashby",
+      "slug": "example",
+      "company": "Ejemplo (reemplazar)",
+      "enabled": false
+    }
+  ]
+}
