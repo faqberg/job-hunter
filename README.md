@@ -1,59 +1,280 @@
-# JobHunter AI v1.2.1
-Node.js 22.16+ / TypeScript nativo. Uso personal; LinkedIn mediante navegador con sesión persistente, Groq, Telegram y fuentes ATS. LinkedIn prohíbe la automatización sin autorización: https://www.linkedin.com/help/linkedin/answer/a1341543 . Usá el modo automatizado solamente si tenés autorización aplicable. Iniciar sesión no elimina límites ni garantiza acceso. No se implementan evasión, proxies, CAPTCHA automático ni APIs privadas.
+# JobHunter AI
 
-## Actualización desde 1.1 (Windows)
-1. Detener el proceso anterior con Ctrl+C. Extraer ZIP a carpeta nueva, por ejemplo `jobhunter-ai-1.2`.
-2. Copiar `.env` anterior a la carpeta nueva (no publicar sus secretos). Conservar `data/state.json` y `data/groq-state.json` si existen. No copiar `worker.lock`. Revisar cambios en `config/profile.json` antes de copiar configuraciones antiguas.
-3. En PowerShell dentro de la carpeta nueva:
-   ```powershell
-   npm install
-   npx playwright install chromium
-   npm test
-   ```
-   Si no tenés `.env`, ejecutar `Copy-Item .env.example .env` y completar `GROQ_API_KEY`, `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`. Groq usa el mismo modelo y presupuesto de la versión anterior.
-4. Esperar a que cualquier limitación anterior de LinkedIn haya terminado; no cambiar de sesión para evadirla. Confirmar acceso normal en el navegador. Con autorización para automatizar, ejecutar `npm run linkedin:login`. Iniciar sesión personalmente en Chromium (incluido 2FA), regresar a la terminal cuando se vea el feed y presionar Enter. No cerrar la ventana antes de Enter. La sesión queda guardada en `data/linkedin-browser/`; no contiene una contraseña configurada por el programa, pero sí cookies y otros datos sensibles. No copiarla a Git, nube o terceros. Proteger el acceso al equipo.
-5. `npm run linkedin:test` prueba solo LinkedIn, sin Groq o Telegram. `npm run groq:test` y `npm run telegram:test` prueban sus respectivas conexiones.
-6. `npm run dry-run` consulta todas las fuentes, consume Groq si hay candidatos y no notifica. `npm run once` realiza un ciclo real. `npm start` ejecuta cada 60 minutos. Ctrl+C detiene.
+**Agente de búsqueda laboral inteligente con evaluación semántica de ofertas y notificaciones por Telegram.**
 
-## LinkedIn
-- Se usa exclusivamente la interfaz web de empleos autenticada mediante Playwright. La búsqueda solicita las últimas 24 h. La extracción depende de los elementos visibles del sitio: si cambian, puede requerir ajustes.
-- Paginación automática de hasta 3 páginas por búsqueda cuando el contador o los controles visibles lo indican. `linkedin.autoPagination: false` restaura el límite explícito `pagesPerQuery`. El presupuesto `maxDetailsPerRun` (21 por defecto, máximo 50) sigue limitando clics y detalles por separado. No garantiza cobertura completa de resultados.
-- Para LinkedIn se acepta la pertenencia al filtro de 24 h cuando la URL de búsqueda y el detalle conservan el filtro y el ID coincide. `recentSearchAt` documenta la observación, no la fecha original. Se conserva `publishedAt` si puede extraerse, incluso cuando el filtro admite una republicación. Las demás fuentes siguen exigiendo fecha de publicación dentro de 24 h.
-- HTTP 403/429/999 y verificaciones detectadas detienen la fuente. El archivo `data/linkedin-status.json` registra una pausa mínima de 24 h (o mayor según Retry-After). No eliminar para forzar reintentos. Si persiste, contactar LinkedIn y usar alertas de empleo autorizadas. Si vence la sesión, repetir login cuando no exista pausa activa.
-- LinkedIn es siempre la primera fuente. Si falla, el ciclo queda parcial; las otras fuentes continúan. No se intenta una segunda identidad o endpoint alternativo.
-- Desde v1.2.17 el valor por defecto, si no existe la variable, es headless. Si tu `.env` ya contiene `LINKEDIN_HEADLESS=false`, reemplazalo por `LINKEDIN_HEADLESS=true` para ejecución sin ventana después de validar una sesión en el mismo entorno. `linkedin:login` siempre abre una ventana. No se garantiza funcionamiento en VPS. Dockerfile actualizado con Chromium; el login interactivo no está implementado en Docker headless, por lo que se recomienda Windows en esta versión. No transferir cookies entre equipos.
+![Version](https://img.shields.io/badge/version-1.2.24-blue)
+![Node.js](https://img.shields.io/badge/Node.js-22.16%2B-339933?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)
+![Groq](https://img.shields.io/badge/LLM-Groq-orange)
+![Telegram](https://img.shields.io/badge/Telegram-Bot%20API-26A5E4?logo=telegram&logoColor=white)
 
-## Diagnóstico y filtros
-`data/last-cycle.json` contiene títulos, enlaces, fechas y razones del filtrado local de la última ejecución, incluso dry-run. El filtro temporal se evalúa primero. Se amplió la lista de títulos; el resto de criterios deterministas y la confirmación de idioma/análisis de Groq siguen como en v1.1. No es un motor semántico completo todavía. `config/profile.json` define roles, tecnologías, ubicaciones, modalidad, exclusiones, fuentes y frecuencia. La ventana de 24 h y el español son obligatorios.
+## Descripción
 
-`data/state.json` conserva notificaciones exitosas; `data/groq-state.json` conserva uso y caché. No se guardan claves en el ZIP ni se requieren credenciales LinkedIn en `.env`. `.env` y `data/` están excluidos de Git.
+JobHunter AI es una aplicación CLI desarrollada en Node.js y TypeScript que centraliza la búsqueda de oportunidades laborales, evalúa su compatibilidad con un perfil profesional personalizado mediante un modelo de lenguaje y notifica las recomendaciones a través de Telegram.
 
-## Validación
-Pruebas automatizadas locales de filtros, parsing, presupuesto, cooldown y deduplicación. No se verificó una sesión real ni el DOM actual de LinkedIn en el entorno de generación. La prueba de integración requiere tu equipo y acceso autorizado. No es un producto comercial listo para distribuir; revisar permisos de datos y uso de fuentes antes de distribuir.
+A diferencia de un buscador basado únicamente en palabras clave, el sistema analiza las funciones reales del puesto, sus requisitos, las tecnologías involucradas y las competencias transferibles del candidato. Su objetivo es reducir el trabajo manual de revisar publicaciones sin limitar la búsqueda a títulos profesionales convencionales.
 
-## Cambios v1.2.1
+El proyecto se encuentra en etapa de MVP funcional, orientado a búsquedas en español y a oportunidades compatibles con candidatos residentes en Argentina. El uso de fuentes automatizadas requiere la autorización correspondiente.
 
-- LinkedIn: reconoce `/jobs/search-results/`, abre el detalle seleccionado en la interfaz de resultados observada, mantiene cooldown y no sortea restricciones. Guarda `data/linkedin-audit.json` con campos y motivos de extracción. Selectores nuevos son provisionales hasta prueba real.
-- Las ofertas promocionadas y republicadas se admiten si pertenecen al filtro de últimas 24 h de LinkedIn (v1.2.10).
-- Junior, SSR y Senior no excluyen ni bonifican por sí solos. Pasantías/trainee siguen excluidas. El prefiltrado admite títulos no estándar con dos tecnologías distintas coincidentes. Groq asigna el score definitivo; mínimo 60. El idioma, antigüedad, modalidad, ubicación e inglés excluyente siguen siendo restricciones.
-- Para actualizar, conservar `.env` y `data` (privados) de la instalación previa. No reemplazar `config/profile.json` si contiene personalizaciones sin revisar diferencias. Ejecutar `npm test`, `npm run groq:test`, `npm run linkedin:test`; adjuntar `data/linkedin-audit.json` si falla (revisar antes de compartir).
+## Funcionalidades
 
-## Actualización incremental v1.2.17
-Extraer sobre la instalación 1.2.16, con el proceso detenido. No reemplazar `.env`, `config/profile.json` ni `data/`. El nuevo `config/professional-profile.json` contiene el perfil profesional ampliado, editable; siete campos de texto, máximo 3800 bytes JSON UTF-8 compacto. `PROFESSIONAL_PROFILE_PATH` permite elegir otro archivo. `npm run profile:check` muestra localmente el contexto y tamaño de una solicitud de ejemplo sin llamadas externas. El perfil se envía a Groq al evaluar ofertas; no incluir secretos ni datos privados innecesarios. Se conserva el resumen anterior y la configuración de filtros. El cuerpo serializado de la solicitud queda por debajo de 8900 bytes, y las descripciones extensas se recortan por el medio para conservar ambos extremos. La caché se invalida naturalmente por cambio de prompt, sin borrar el presupuesto ni el historial. El límite de tokens diario y por minuto no cambia. No se garantiza que headless funcione en una sesión real: si se exige verificación, seguir las protecciones y el login manual.
+- **Descubrimiento de ofertas:** LinkedIn como fuente predeterminada, con búsquedas configurables y filtro de las últimas 24 horas. Integraciones opcionales con Get on Board y portales ATS (Lever y Greenhouse).
+- **Evaluación mediante IA:** integración con Groq para analizar compatibilidad profesional, idioma y restricciones explícitas de elegibilidad. Puntuación de 0 a 100 y explicación de coincidencias y brechas.
+- **Perfil profesional enriquecido:** contexto estructurado y editable que incluye experiencia, proyectos, tecnologías, gestión, formación y objetivos profesionales.
+- **Prefiltrado liviano:** comprobaciones temporales, geográficas y de duplicados, sin excluir oportunidades por títulos desconocidos o coincidencias insuficientes de palabras clave.
+- **Notificaciones:** ranking de recomendaciones y envío por Telegram con enlace directo a la publicación.
+- **Persistencia y recuperación:** cola de ofertas pendientes, caché de evaluaciones, historial de notificaciones y escritura atómica de archivos JSON.
+- **Control de recursos:** presupuesto de tokens, límites de navegación persistentes y detención ante restricciones de acceso.
+- **Reprocesamiento independiente:** posibilidad de evaluar ofertas previamente guardadas o reenviar recomendaciones sin repetir la recopilación.
 
-## Actualización incremental v1.2.18 (criterio semántico)
-Detener el proceso con Ctrl+C y extraer el parche sobre la instalación 1.2.17. No reemplaza `.env`, configuración profesional ni datos. Ejecutar `npm test`, luego `npm run groq:replay` para probar con la auditoría guardada (puede consumir tokens; no abre navegador ni envía mensajes). `npm run once` realiza un ciclo real.
+## Arquitectura
 
-- El prefiltrado de producción solo rechaza fecha no acreditada/fuera de 24 h, modalidad explícitamente excluida y ubicación no remota claramente fuera de zona. Los títulos, tecnologías e idioma estadístico son diagnósticos, no filtros de exclusión. El evaluador anterior se conserva únicamente para las pruebas históricas y la demo ficticia.
-- Groq decide idioma español, elegibilidad geográfica/modalidad e inglés obligatorio, y compatibilidad profesional. El resultado real exige `eligible`, `spanish` y score >= mínimo configurado. No excluye por seniority; conserva el perfil ampliado. El cuerpo serializado queda por debajo de 9700 bytes; se sigue recortando el medio de textos largos. La caché se renueva por el cambio de prompt.
-- Presupuesto local móvil: 200000 tokens/24 h; se conserva el registro anterior y la reserva estimada antes de cada llamada. Límite local por minuto: 7000 tokens. El proveedor puede imponer límites diferentes y las solicitudes externas a JobHunter no se contabilizan. No se promete agotar exactamente la cuota.
-- `data/pending-offers.json` conserva ofertas completas pendientes en ciclos reales. Las pendientes se evalúan primero; si se alcanza el límite o hay error, permanecen hasta el próximo ciclo mientras estén vigentes. Se ordenan recomendaciones por score antes de notificar; `maxNotificationsPerRun` no limita evaluaciones. El dry-run simula la cola sin modificarla ni notificar. `last-cycle.json` registra resultados, motivos y pendientes. El replay de Telegram sigue leyendo decisiones guardadas sin llamar a Groq.
-- Deduplicación de notificaciones por ID/fuente o URL exacta, no por título y empresa. Puede haber duplicados entre portales si las URLs difieren. El presupuesto y la cobertura de LinkedIn no cambian; no se introducen mecanismos para evadir controles del proveedor. Usar solo con autorización.
-- Validación: 114 tests locales, demo y construcción de solicitudes sobre auditoría guardada. No hubo llamadas reales a Groq, LinkedIn o Telegram durante el desarrollo.
+```mermaid
+flowchart TD
+    A[Fuentes de empleo autorizadas] --> B[Extracción y normalización]
+    B --> C[Prefiltrado mínimo y deduplicación]
+    C --> D[(Cola persistente)]
+    D --> E[Evaluador semántico - Groq]
+    F[Perfil profesional enriquecido] --> E
+    G[(Caché y presupuesto de tokens)] <--> E
+    E --> H{Compatible y elegible}
+    H -->|Sí| I[Ranking de recomendaciones]
+    H -->|No| J[Registro de descarte]
+    I --> K[Telegram Bot API]
+    K --> L[(Historial de notificaciones)]
+    B --> M[(Auditoría y caché local)]
+```
 
-## Actualización incremental v1.2.19
-Por defecto solo se consulta y evalúa LinkedIn. Las ofertas pendientes de otros portales se conservan en la cola, pero no se evalúan ni notifican mientras estén suspendidas. Para reactivar las fuentes habilitadas en tu configuración, agregar `JOBHUNTER_SOURCES=all` al `.env`; para volver al modo solo LinkedIn, quitar esa variable o usar `JOBHUNTER_SOURCES=linkedin`. El historial y el presupuesto de Groq se conservan. La consola identifica fuente, ID, título y resultado de cada evaluación (incluida caché). No se modifica la cobertura ni los límites de LinkedIn. `last-cycle.json` indica el modo y la cantidad de pendientes suspendidas. Los comandos de prueba y replay mantienen su comportamiento.
+La aplicación separa la obtención de datos, la evaluación y la distribución de resultados. El prefiltrado determinista conserva los casos ambiguos para que el modelo de lenguaje pueda analizar el contenido de la oferta.
 
-### 1.2.21 — Ciclo amplio de LinkedIn
+### Evaluación semántica
 
-`npm run linkedin:full` ejecuta una sola vez LinkedIn → Groq → Telegram, sin el límite fijo de descripciones. Recorre páginas según la evidencia visible (máximo de seguridad 20 por búsqueda), deduplica IDs y conserva el informe de cobertura. No garantiza extraer todos los resultados del portal: respeta bloqueos, sesión, pausas y selección segura de tarjetas. No uses el modo contra restricciones del sitio. El comando ignora otras fuentes, conserva sus pendientes, evalúa también ofertas notificadas y evita reenviarlas. La evaluación admite presencialidad local, separa brechas técnicas de restricciones explícitas y conserva el presupuesto de Groq. `--force-groq` es opcional para omitir caché. `npm run once` mantiene el límite configurado original. Revisar `data/linkedin-coverage.json`, `data/linkedin-audit.json` y `data/last-cycle.json`.
+El modelo configurado en esta versión es `qwen/qwen3.8-27b`, consumido mediante la API de Groq. El evaluador produce una respuesta JSON estructurada con puntuación, idioma, elegibilidad y un resumen explicativo. Las restricciones excluyentes deben estar respaldadas por evidencia de la publicación.
+
+El umbral predeterminado es de **60/100**. La ausencia de una tecnología específica se considera una brecha de compatibilidad; no constituye por sí sola una restricción de elegibilidad. Tampoco se descarta automáticamente por seniority o años de experiencia. La puntuación es orientativa, no una probabilidad de contratación.
+
+Los textos extensos pueden recortarse para respetar el tamaño máximo de la solicitud. La calidad de las recomendaciones depende de la descripción recuperada y del contexto profesional configurado.
+
+## Stack tecnológico
+
+| Componente | Tecnología |
+| --- | --- |
+| Runtime | Node.js 22.16+ |
+| Lenguaje | TypeScript (ejecución nativa con type stripping) |
+| Navegación web | Playwright + Chromium |
+| Inteligencia artificial | Groq API / Qwen |
+| Notificaciones | Telegram Bot API |
+| Persistencia | Archivos JSON y escrituras atómicas |
+| Testing | Node.js Test Runner |
+| Contenedores | Docker y Docker Compose (configuración experimental) |
+
+## Instalación
+
+### Requisitos
+
+- Node.js 22.16 o superior y npm.
+- Una API key de [Groq](https://console.groq.com/keys).
+- Un bot de Telegram creado con [BotFather](https://t.me/BotFather).
+- Autorización aplicable para utilizar las fuentes de empleo automatizadas.
+
+Desde la carpeta del repositorio clonado:
+
+```bash
+npm install
+npx playwright install chromium
+```
+
+Crear el archivo de configuración local:
+
+```bash
+# Linux / macOS
+cp .env.example .env
+```
+
+```powershell
+# Windows PowerShell
+Copy-Item .env.example .env
+```
+
+Completar las variables en `.env`:
+
+```dotenv
+GROQ_API_KEY=
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
+LINKEDIN_HEADLESS=true
+JOBHUNTER_SOURCES=linkedin
+DATA_DIR=./data
+CONFIG_PATH=./config/profile.json
+# PROFESSIONAL_PROFILE_PATH=./config/professional-profile.json
+```
+
+No se requiere configurar una contraseña de LinkedIn en el archivo `.env`.
+
+### Configuración profesional
+
+| Archivo | Propósito |
+| --- | --- |
+| `config/profile.json` | Consultas, roles, tecnologías, ubicaciones, frecuencia, score mínimo y fuentes. |
+| `config/professional-profile.json` | Contexto detallado enviado al modelo de lenguaje. |
+| `.env` | Credenciales y configuración del entorno local. |
+
+El perfil profesional debe personalizarse antes de utilizar el sistema. Contiene siete campos de texto: `experiencia`, `backendYDatos`, `iaAplicada`, `infraestructura`, `proyectos`, `gestionYFormacion` y `objetivosYLimites`. El JSON compacto admite hasta 3.800 bytes UTF-8.
+
+La configuración incorpora búsquedas de liderazgo tecnológico y análisis funcional de manera aditiva. Los valores `leadershipExpansion: false` y `analystExpansion: false` permiten desactivar esas ampliaciones en `config/profile.json`. Revisar también `leadershipContext`, ya que el valor predeterminado está orientado al perfil original del proyecto.
+
+Comprobar la configuración sin realizar llamadas externas:
+
+```bash
+npm run profile:check
+npm test
+```
+
+### Configurar Telegram
+
+1. Enviar `/start` al bot desde Telegram.
+2. Ejecutar `npm run telegram:id` para consultar los identificadores de chats privados disponibles.
+3. Completar `TELEGRAM_CHAT_ID` en `.env` con el identificador propio.
+4. Ejecutar `npm run telegram:test` para comprobar el envío.
+
+### Configurar LinkedIn (solo con autorización)
+
+```bash
+npm run linkedin:login
+```
+
+El comando abre Chromium para el inicio de sesión manual. Una vez autenticado, seguir las instrucciones de la consola para finalizar. Las ejecuciones posteriores pueden utilizar Chromium sin ventana visible gracias a `LINKEDIN_HEADLESS=true`.
+
+La sesión queda almacenada localmente en `data/linkedin-browser/`. Contiene información sensible y no debe compartirse ni publicarse. Si el sitio solicita verificación o existe una pausa activa, detener la automatización y respetar las restricciones.
+
+## Uso
+
+```bash
+# Un ciclo completo, con LinkedIn como única fuente por defecto
+npm run once
+
+# Ciclo explícito de LinkedIn, sujeto a los límites conservadores vigentes
+npm run linkedin:full
+
+# Ejecución periódica (60 minutos por defecto)
+npm start
+```
+
+| Comando | Descripción |
+| --- | --- |
+| `npm run demo` | Muestra una oferta ficticia, sin consultas externas. |
+| `npm run dry-run` | Ejecuta la búsqueda y evaluación reales sin enviar notificaciones. Puede consumir tokens. |
+| `npm run linkedin:test` | Prueba la recopilación autorizada, sin Groq ni Telegram. |
+| `npm run groq:test` | Evalúa una oferta ficticia mediante Groq. Consume tokens. |
+| `npm run groq:replay` | Evalúa ofertas guardadas en la auditoría de LinkedIn, reutilizando la caché. |
+| `npm run groq:replay -- --force` | Reevalúa las ofertas guardadas sin reutilizar la caché de resultados. |
+| `npm run telegram:replay -- --preview` | Previsualiza recomendaciones guardadas sin enviarlas. |
+| `npm run telegram:replay` | Envía recomendaciones guardadas que no fueron notificadas anteriormente. |
+| `npm run telegram:replay -- --resend` | Reenvía explícitamente recomendaciones anteriores sin borrar el historial. |
+| `npm run test` | Ejecuta las pruebas automatizadas locales. |
+
+Para repetir el proceso desde la evaluación de IA hasta Telegram, sin abrir el navegador:
+
+```bash
+npm run groq:replay
+npm run telegram:replay
+```
+
+El replay de Groq aplica los criterios temporales vigentes. El de Telegram reutiliza un informe completo de evaluaciones guardadas, no consume tokens ni verifica nuevamente la vigencia de cada publicación.
+
+Las fuentes adicionales configuradas pueden activarse mediante `JOBHUNTER_SOURCES=all`, siempre que su uso esté autorizado. La configuración predeterminada utiliza exclusivamente LinkedIn.
+
+## Control de recursos y seguridad operativa
+
+| Recurso | Límite local en v1.2.24 |
+| --- | ---: |
+| Tokens de Groq / ventana móvil de 24 horas | 200.000 |
+| Tokens de Groq / minuto | 7.000 |
+| Acciones explícitas de navegación / ciclo | 12 |
+| Acciones explícitas de navegación / ventana móvil de 24 horas | 24 |
+| Páginas de búsqueda / ciclo | 4 |
+| Páginas por consulta / ciclo | 1 |
+| Intentos de selección por página | 2 |
+| Notificaciones / ciclo (predeterminado) | 12 |
+
+Las acciones de navegador no equivalen a solicitudes HTTP. Estos límites son controles locales, no cuotas oficiales de LinkedIn ni garantías de acceso. También se respetan las restricciones efectivas del proveedor de IA, que pueden variar respecto del presupuesto configurado. El contador local de Groq no incluye el uso de la misma cuenta desde otras aplicaciones.
+
+La versión actual reutiliza descripciones completas por identificador exacto, conserva resultados parciales y prioriza consultas menos recientemente visitadas. La cobertura de ofertas puede ser incompleta. Ante verificaciones o respuestas HTTP 403, 429 o 999 detectadas, se detiene la fuente y se registra una pausa de seguridad; no se implementan mecanismos de evasión.
+
+## Estructura del proyecto
+
+```text
+jobhunter-ai/
+├── config/
+│   ├── profile.json
+│   └── professional-profile.json
+├── src/
+│   ├── sources/                 # Adaptadores, navegación, caché y cobertura
+│   ├── index.ts                 # Orquestación del ciclo
+│   ├── ai.ts                    # Groq, evaluación y presupuesto
+│   ├── filter.ts                # Prefiltrado determinista
+│   ├── professional-profile.ts  # Validación del contexto profesional
+│   ├── profile-expansion.ts     # Ampliación de búsquedas y roles
+│   ├── queue.ts                 # Cola persistente y ranking
+│   ├── model.ts                 # Normalización e identidad de ofertas
+│   ├── store.ts                 # Historial y bloqueo de concurrencia
+│   ├── atomic-json.ts           # Persistencia atómica
+│   ├── telegram.ts              # Notificaciones
+│   ├── groq-replay.ts           # Evaluación de ofertas guardadas
+│   └── telegram-replay.ts       # Reenvío de recomendaciones
+├── test/                        # Pruebas automatizadas
+├── data/                        # Estado local privado (ignorado por Git)
+├── .env.example
+├── Dockerfile
+├── compose.yml
+└── package.json
+```
+
+### Diagnóstico
+
+| Archivo local | Contenido |
+| --- | --- |
+| `linkedin-audit.json` | Extracciones de ofertas y motivos de rechazo. |
+| `linkedin-coverage.json` | Cobertura de búsquedas y resultados recuperados. |
+| `linkedin-navigation-last.json` | Actividad de navegación del último ciclo. |
+| `linkedin-status.json` | Estado de restricciones y pausa de seguridad. |
+| `linkedin-local-cache.json` | Descripciones completas reutilizables. |
+| `groq-state.json` | Caché de evaluaciones y consumo de tokens. |
+| `pending-offers.json` | Ofertas pendientes de procesamiento o notificación. |
+| `last-cycle.json` | Resultados y métricas del último ciclo completo o parcial. |
+| `groq-replay.json` | Resultados de una evaluación de ofertas guardadas. |
+| `state.json` | Historial de notificaciones. |
+
+Todos estos archivos se almacenan bajo `DATA_DIR` (por defecto `data/`). No publicar sus contenidos ni borrar el estado de restricciones para forzar nuevas consultas.
+
+## Testing y estado del proyecto
+
+La versión 1.2.24 cuenta con **135 pruebas automatizadas locales aprobadas** en su desarrollo, que cubren normalización, filtros, parsing, elegibilidad, deduplicación, control de presupuesto, persistencia, recuperación y protecciones de navegación.
+
+```bash
+npm test
+```
+
+Las integraciones con Groq, Telegram y la navegación de LinkedIn se han probado en versiones anteriores. Los cambios de navegación de la versión 1.2.24 todavía requieren validación integral en un entorno real autorizado. El proyecto incluye configuración de Docker, pero su despliegue continuo y la autenticación interactiva de LinkedIn en contenedores no se consideran validados.
+
+## Roadmap
+
+- Clasificación preliminar por lotes mediante IA para reducir el consumo de tokens.
+- Integración con alertas oficiales de empleo y otras fuentes autorizadas.
+- Métricas de relevancia, cobertura y falsos negativos.
+- Panel de configuración y visualización de recomendaciones.
+- Validación de despliegue continuo y futura interfaz móvil.
+
+## Privacidad y uso responsable
+
+No publicar `.env`, tokens, cookies, sesiones del navegador, archivos de `data/`, perfiles profesionales privados ni CVs. Antes de hacer público el repositorio, sustituir los perfiles de ejemplo por información ficticia o genérica y revisar los valores de contexto profesional incluidos en el código. El perfil configurado y las descripciones laborales se envían a Groq para su evaluación; las recomendaciones se transmiten a Telegram.
+
+La automatización de LinkedIn puede estar prohibida sin autorización. Consultar sus [condiciones sobre software y extensiones no permitidos](https://www.linkedin.com/help/linkedin/answer/a1341543) antes de utilizar la integración. El inicio de sesión no concede autorización para recopilar datos automáticamente. Se recomienda priorizar fuentes oficiales y autorizadas para cualquier distribución o uso comercial.
+
+JobHunter AI es una herramienta de apoyo a la búsqueda laboral. No realiza postulaciones automáticas ni garantiza oportunidades, exactitud de las puntuaciones o acceso continuo a las fuentes.
+
+---
+
+**JobHunter AI** — Automatización de procesos, inteligencia artificial aplicada e integración de servicios para la búsqueda laboral.
+`data/linkedin-coverage.json`, `data/linkedin-audit.json` y `data/last-cycle.json`.
