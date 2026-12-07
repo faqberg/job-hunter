@@ -58,8 +58,8 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
   const guard=()=>{if(denied)throw denied;};
   const go=async(url:string,kind:'search'|'detail')=>{guard();if(!budget.take(kind))return false;const r=await p.goto(url,{waitUntil:'domcontentloaded',timeout:45000});if(r)checkAccess(r.status(),p.url(),'',(await r.allHeaders())['retry-after']);await sleep(1200);guard();checkAccess(r?.status()||200,p.url(),await p.locator('body').innerText({timeout:10000}));return true;};
   const found=new Map<string,string>();const history=new CardHistory(dir);const pending=new Map<string,Set<string>>();const cycleKeys=new Set<string>();const opt=c.linkedin;const groups:string[][]=[];const coverage:any[]=[];const queryCoverage:any[]=[];let cardAttempts=0;
-  const full=opt.fullDiscovery===true;const pageCap=Math.min(pageLimit(opt),1);
-  console.log('[LinkedIn] Modo conservador: hasta 12 acciones UI por ciclo, 4 páginas de búsqueda y 24 acciones en 24 h; no equivalen a solicitudes HTTP.');
+  const full=opt.fullDiscovery===true;const pageCap=pageLimit(opt);
+  console.log(`[LinkedIn] Cobertura amplia: hasta ${pageCap} páginas por búsqueda; se revisan todas las tarjetas elegibles visibles sin tope de 2 clics. Las empresas excluidas se omiten antes del clic; los bloqueos reales de LinkedIn siguen deteniendo la ejecución.`);
   const companyExcluded=(company:unknown)=>excludedCompany(company,c.excludedCompanies);
   const hints=new CardReviewHints(dir,c.excludedCompanies,localCache.recentRows());
   const skipCard=(card:import('./linkedin-cards.ts').CardCandidate)=>{
@@ -155,7 +155,7 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
    let ids=scan.ids.filter(id=>!excludedIds.has(id));let cardFallback:any=null;
    const selectedId=jobId(p.url());if(full&&selectedId&&ids.includes(selectedId)){const visibleSelected=(await p.evaluate(cardSnapshot,cardSelector)).filter(isSelectedCard);if(visibleSelected.length===1&&!skipCard(visibleSelected[0])){const title=cleanCardTitle(visibleSelected[0].key.split('\n')[0]);if(selectionEvidence(title,selectedId,await p.title(),await p.evaluate(detailTitleSnapshot,title)))await captureVisible(selectedId,p.url(),title);}}
    // The new interface may render cards as buttons with no exposed job ID.
-   // Keep the same global cap, and spread ordinary UI selections across queries.
+   // Full discovery processes all eligible visible cards; ordinary mode retains its configured detail quota.
    if(budget.can('card')&&(full?(ids.length<=1||ids.length<visibleCards.length):(ids.length<=1&&cardAttempts<opt.maxDetailsPerRun&&cardAttempts-groupStart<quota))){
     const available=full?fullCardBudget(visibleCards.length):Math.min(opt.maxDetailsPerRun-cardAttempts,pageQuota(quota-(cardAttempts-groupStart),planned-i));
     // Restore the beginning of the result list via the cards' own scroll container.
@@ -167,7 +167,7 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
     const selectedNow=(await p.evaluate(cardSnapshot,cardSelector)).filter(isSelectedCard);
     const currentNow=jobId(p.url());
     if(currentNow&&ids.includes(currentNow)&&selectedNow.length===1&&!skipCard(selectedNow[0])){remember(currentNow,selectedNow[0]);if(full){const title=cleanCardTitle(selectedNow[0].key.split('\n')[0]);if(selectionEvidence(title,currentNow,await p.title(),await p.evaluate(detailTitleSnapshot,title))){guard();await captureVisible(currentNow,p.url(),title);}}}
-    cardFallback=await activateRenderedCards({known:ids,limit:Math.min(available,budget.remaining,2),guard,currentId:()=>jobId(p.url()),
+    cardFallback=await activateRenderedCards({known:ids,limit:Math.min(available,budget.remaining),guard,currentId:()=>jobId(p.url()),
       read:observeCards,
       exclude:(card)=>deferCard(card)||capturedKeys.has(fingerprint(card)),
       priority:(card)=>cardPriority(card,history.priority(fingerprint(card)),cycleKeys.has(fingerprint(card))),
