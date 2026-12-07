@@ -1,3 +1,4 @@
+import {excludedCompany} from './excluded-companies.ts';
 import {norm,has} from './util.ts';
 import type {Job} from './model.ts';
 const es=new Set('de la el los las un una para con por del al en que se su sus nos como mas desde hasta sobre entre y o es son ser estamos buscamos equipo experiencia conocimientos desarrollo trabajar trabajo requisitos responsabilidades beneficios años puesto modalidad empresas ofrecemos contar participar desarrollar soluciones sistemas herramientas proyectos nuestra nuestro tus te ofrecemos contar integrar'.split(' '));
@@ -27,6 +28,7 @@ export function prefilter(j:Job,c:any,now=Date.now()){
  const skills=c.skills.filter((s:string)=>has(j.title+' '+j.description,s));
  const base={score:0,skills,group:group?.name||'Evaluación semántica',language:l,modality:m};
  const reject=(reason:string)=>({...base,accepted:false,reason});
+ if(excludedCompany(j.company,c.excludedCompanies))return reject('empresa excluida');
  if(!fresh(j,now))return reject(!j.publishedAt&&!j.recentSearchAt?'fecha desconocida':'fecha fuera del rango de 24 h');
  const explicit=norm(j.modality);
  const declared=/hybrid|hibrid/.test(explicit)?'hybrid':/onsite|on.site|presencial|co.located/.test(explicit)?'onsite':/remote|remoto|remota|teletrabajo/.test(explicit)?'remote':'unknown';

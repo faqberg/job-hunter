@@ -1,5 +1,5 @@
 // Rendered DOM only: no private endpoints, hidden application state, or access bypass.
-export type ResultSnapshot = {hrefs:string[]; scrollable:boolean; atEnd:boolean; moved:boolean; diagnostic?:any};
+export type ResultSnapshot = {hrefs:string[]; scrollable:boolean; atEnd:boolean; moved:boolean; diagnostic?:any;companyRefs?:{href:string;company:string}[]};
 export const resultLinkSelector = 'a[href*="/jobs/view/"], a[href*="currentJobId="], [data-job-id], [data-occludable-job-id], [data-job-urn], [data-entity-urn*="jobPosting"], [data-urn*="jobPosting"]';
 export function resultSnapshot(advance:boolean):ResultSnapshot {
  const selector='a[href*="/jobs/view/"], a[href*="currentJobId="], [data-job-id], [data-occludable-job-id], [data-job-urn], [data-entity-urn*="jobPosting"], [data-urn*="jobPosting"]';
@@ -28,6 +28,15 @@ export function resultSnapshot(advance:boolean):ResultSnapshot {
  const scroller=scored[0]?.el;
  const relevant=scroller?markers.filter(a=>scroller.contains(a)):markers;
  const hrefs=[...new Set(relevant.flatMap(identify))];
+ // Other rendered layouts may expose a job ID in a standard result card.
+ // Associate only an explicit, visible company label and an unambiguous job ID.
+ const companyRefs:{href:string;company:string}[]=[];
+ const roots=[...new Set(relevant.map(m=>m.closest('.job-card-container, li.jobs-search-results__list-item, .job-card-list')).filter(Boolean))] as Element[];
+ for(const root of roots){
+  const refs=[...new Set(relevant.filter(m=>root.contains(m)).flatMap(identify).map(h=>{const [path,query]=h.split('?');const id=path.match(/^\/jobs\/view\/(?:[^/]*-)?(\d+)\/?$/)?.[1]||new URLSearchParams(query).get('currentJobId');return id&&/^\d+$/.test(id)?'/jobs/view/'+id+'/':null;}).filter((h):h is string=>!!h))];
+  const names=[...new Set(Array.from(root.querySelectorAll<HTMLElement>('.job-card-container__primary-description, .job-card-container__company-name, .artdeco-entity-lockup__subtitle, a[href*="/company/"]')).filter(visible).map(h=>h.innerText?.trim()).filter(Boolean))];
+  if(refs.length===1&&names.length===1)companyRefs.push({href:refs[0],company:names[0]});
+ }
  // Capture only structural facts, not HTML, cookies, raw tracking URLs, or profile data.
  const diagScope=scroller||document.querySelector('main')||document.body;
  const structure=Array.from(diagScope.querySelectorAll('a,button,[role="button"],[role="link"],li,[role="listitem"],[role="option"],[data-view-name],[data-job-id],[data-occludable-job-id]')).filter(visible).slice(0,180).map(el=>({
@@ -38,11 +47,11 @@ export function resultSnapshot(advance:boolean):ResultSnapshot {
   hrefPath:el.tagName==='A'?(()=>{try{const u=new URL(el.getAttribute('href')||'',location.href);return u.origin===location.origin&&/^\/jobs\//.test(u.pathname)?u.pathname:'';}catch{return '';}})():'',
  }));
  const diagnostic={candidateScrollers:scored.slice(0,5).map(c=>({classes:(c.el.getAttribute('class')||'').slice(0,200),score:c.score,items:c.items,unique:c.unique,left:c.left,hint:c.hint})),markersInDocument:markers.length,markersInList:relevant.length,structure};
- if(!scroller)return {hrefs,scrollable:false,atEnd:true,moved:false,diagnostic};
+ if(!scroller)return {hrefs,companyRefs,scrollable:false,atEnd:true,moved:false,diagnostic};
  const before=scroller.scrollTop;
  const atEnd=before+scroller.clientHeight>=scroller.scrollHeight-4;
  if(advance&&!atEnd)scroller.scrollTop=Math.min(scroller.scrollHeight,before+Math.max(80,Math.floor(scroller.clientHeight*0.75)));
- return {hrefs,scrollable:true,atEnd,moved:Math.abs(scroller.scrollTop-before)>1,diagnostic};
+ return {hrefs,companyRefs,scrollable:true,atEnd,moved:Math.abs(scroller.scrollTop-before)>1,diagnostic};
 }
 export async function collectRenderedIds(read:(advance:boolean)=>Promise<ResultSnapshot>,parse:(href:string)=>string|null,wait:()=>Promise<void>,guard:()=>void,maxSteps=24){
  const ids=new Set<string>();let steps=0;let end=false;let scrollable=false;let stagnant=0;let previousSize=0;let lastDiagnostic:any;

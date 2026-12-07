@@ -1,7 +1,13 @@
 // Fallback for rendered, keyboard-accessible job cards without href or job ID.
 // Only ordinary UI selection; no private APIs, hidden data or restriction bypass.
-export const cardSelector='div[role="button"][tabindex].i5rg3i.i5rf1e.i5rh85.i5rko2.i5rko1';
-export type CardCandidate={index:number;key:string};
+// Recognize only the two observed rendered card signatures, not arbitrary
+// role=button elements (which may be unrelated actions). The December 7
+// diagnostic confirms a second class family. Keep the old family too.
+export const cardSelector=[
+ 'div[role="button"][tabindex].i5rg3i.i5rf1e.i5rh85.i5rko2.i5rko1',
+ 'div[role="button"][tabindex].juqg3i.juqf1e.juqh85.juqko3.juqko2',
+].join(', ');
+export type CardCandidate={index:number;key:string;company?:string;companySource?:'explicit'|'line';jobRefs?:string[]};
 // Accessibility labels decorate titles, but are not part of the actual job title.
 export function cleanCardTitle(value:string){
  return value.normalize('NFKC').replace(/^\s*(?:seleccionad[oa]|selected)\s*,\s*/i,'').replace(/\s*\((?:empleo verificado|verified job)\)\s*$/i,'').replace(/\s+/g,' ').trim();
@@ -19,14 +25,25 @@ export function cardSnapshot(selector:string):CardCandidate[]{
   const scrollParent=(()=>{let p=el.parentElement;while(p){if(p.clientHeight>=100&&p.scrollHeight>p.clientHeight+4&&/^(auto|scroll|overlay)$/.test(getComputedStyle(p).overflowY))return p;p=p.parentElement;}return null;})();
   // Allow a short, non-scrolling result list as well. Never include the right detail pane.
   if(scrollParent&&scrollParent.getBoundingClientRect().left>=innerWidth*.55)return [];
-  return [{index,key:lines.slice(0,3).join('\n')}];
+  // Read only the rendered card. On the observed layout, title, employer and
+  // location occupy separate lines. Prefer a visible, explicit employer label.
+  const companyNodes=Array.from(el.querySelectorAll<HTMLElement>('.job-card-container__primary-description, .job-card-container__company-name, .artdeco-entity-lockup__subtitle, a[href*="/company/"]')).filter(h=>h.getClientRects().length>0&&getComputedStyle(h).visibility==='visible');
+  const names=[...new Set(companyNodes.map(h=>h.innerText?.trim()).filter(Boolean))];
+  const comparable=(s:string)=>s.normalize('NFKC').replace(/^\s*(?:seleccionad[oa]|selected)\s*,\s*/i,'').replace(/\s*\((?:empleo verificado|verified job)\)\s*$/i,'').replace(/\s+/g,' ').trim().toLowerCase();
+  const bodyLines=lines.slice(1).filter(s=>comparable(s)!==comparable(lines[0]));
+  const company=names.length===1?names[0]:names.length===0&&bodyLines.length>=2?bodyLines[0]:undefined;
+  const companySource=names.length===1?'explicit' as const:company?'line' as const:undefined;
+  const jobRefs:string[]=[];
+  for(const a of el.querySelectorAll<HTMLAnchorElement>('a[href*="/jobs/view/"],a[href*="currentJobId="]'))if(a.getClientRects().length&&getComputedStyle(a).visibility==='visible')jobRefs.push(a.href);
+  for(const h of [el,...el.querySelectorAll<HTMLElement>('[data-job-id],[data-occludable-job-id]')])if(h.getClientRects().length&&getComputedStyle(h).visibility==='visible')for(const k of ['data-job-id','data-occludable-job-id']){const id=h.getAttribute(k);if(id&&/^\d+$/.test(id))jobRefs.push('/jobs/view/'+id+'/');}
+  return [{index,key:lines.slice(0,3).join('\n'),company,companySource,jobRefs}];
  });
 }
 export function uniqueCardCandidates(rows:CardCandidate[]){
  const counts=new Map<string,number>();for(const r of rows)counts.set(cardIdentity(r),(counts.get(cardIdentity(r))||0)+1);
  return rows.filter(r=>counts.get(cardIdentity(r))===1);
 }
-export async function activateRenderedCards(opts:{read:()=>Promise<CardCandidate[]>;activate:(card:CardCandidate)=>Promise<string|null|{skip:string}>;guard:()=>void;limit:number;known?:string[];currentId?:()=>string|null;priority?:(card:CardCandidate)=>number}){
+export async function activateRenderedCards(opts:{read:()=>Promise<CardCandidate[]>;activate:(card:CardCandidate)=>Promise<string|null|{skip:string}>;guard:()=>void;limit:number;known?:string[];currentId?:()=>string|null;priority?:(card:CardCandidate)=>number;exclude?:(card:CardCandidate)=>boolean}){
  const ids=new Set(opts.known||[]);const attempted=new Set<string>();const failures:string[]=[];
  let count=0;let candidates=0;
  for(;count<opts.limit;){
@@ -35,7 +52,7 @@ export async function activateRenderedCards(opts:{read:()=>Promise<CardCandidate
   // An already selected, known job does not require a click or consume the budget.
   const current=opts.currentId?.();
   if(current&&ids.has(current)){for(const r of rows)if(isSelectedCard(r))attempted.add(cardIdentity(r));}
-  const remaining=rows.filter(r=>!attempted.has(cardIdentity(r)));
+  const remaining=rows.filter(r=>!attempted.has(cardIdentity(r))&&!opts.exclude?.(r));
   if(opts.priority)remaining.sort((a,b)=>opts.priority!(a)-opts.priority!(b));
   const next=remaining[0];if(!next)break;
   attempted.add(cardIdentity(next));count++;

@@ -1,6 +1,6 @@
 {
   "name": "jobhunter-ai",
-  "version": "1.2.24",
+  "version": "1.2.31",
   "private": true,
   "type": "module",
   "engines": {
@@ -20,7 +20,9 @@
     "groq:replay": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/groq-replay.ts",
     "telegram:replay": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/telegram-replay.ts",
     "profile:check": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/profile-check.ts",
-    "linkedin:full": "npm start -- --once --linkedin-full"
+    "linkedin:full": "npm start -- --once --linkedin-full",
+    "replay:send": "npm run groq:replay && npm run telegram:replay",
+    "replay:reclassify": "npm run telegram:replay -- --reclassify"
   },
   "dependencies": {
     "playwright": "^1.58.0"

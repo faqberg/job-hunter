@@ -1,3 +1,6 @@
+import {cardPriority,cardTier} from './linkedin-card-priority.ts';
+import {CardReviewHints} from './linkedin-card-hints.ts';
+import {excludedCompany} from '../excluded-companies.ts';
 import {NavigationBudget,SearchHistory} from './linkedin-budget.ts';
 import {LinkedInLocalCache,cachedJob} from './linkedin-local-cache.ts';
 import {auditCheckpoint} from './linkedin-checkpoint.ts';
@@ -47,7 +50,7 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
  cooldown(dir);if(!existsSync(resolve(dir,'linkedin-browser')))throw new Error('LinkedIn sin sesión: ejecutá npm run linkedin:login');
  const budget=new NavigationBudget(dir);if(!budget.can('search')){console.log('[LinkedIn] Presupuesto local de navegación agotado; no se abre Chromium.');return [];}
  const localCache=new LinkedInLocalCache(dir);localCache.persist();const searchHistory=new SearchHistory(dir);
- console.log(`[LinkedIn] Chromium ${headless?'headless (sin ventana)':'visible'}`);const ctx=await browser(dir,headless);const out:Job[]=[];const audit:any[]=[];const saveAudit=auditCheckpoint(dir);const persistAudit=()=>saveAudit(audit);
+ console.log(`[LinkedIn] Chromium ${headless?'headless (sin ventana)':'visible'}`);const ctx=await browser(dir,headless);const out:Job[]=[];const audit:any[]=[];const excludedIds=new Set<string>(),excludedCards=new Set<string>(),deferredCards=new Set<string>();const saveAudit=auditCheckpoint(dir);const persistAudit=()=>saveAudit(audit);
  try{
   if(!(await session(ctx)))throw new Error('Sesión de LinkedIn vencida: ejecutá npm run linkedin:login');
   const p=ctx.pages()[0]||await ctx.newPage();let denied:LinkedInBlocked|undefined;
@@ -57,10 +60,35 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
   const found=new Map<string,string>();const history=new CardHistory(dir);const pending=new Map<string,Set<string>>();const cycleKeys=new Set<string>();const opt=c.linkedin;const groups:string[][]=[];const coverage:any[]=[];const queryCoverage:any[]=[];let cardAttempts=0;
   const full=opt.fullDiscovery===true;const pageCap=Math.min(pageLimit(opt),1);
   console.log('[LinkedIn] Modo conservador: hasta 12 acciones UI por ciclo, 4 páginas de búsqueda y 24 acciones en 24 h; no equivalen a solicitudes HTTP.');
+  const companyExcluded=(company:unknown)=>excludedCompany(company,c.excludedCompanies);
+  const hints=new CardReviewHints(dir,c.excludedCompanies,localCache.recentRows());
+  const skipCard=(card:import('./linkedin-cards.ts').CardCandidate)=>{
+   if(!companyExcluded(card.company))return false;
+   hints.remember(card.key.split('\n')[0],card.company);
+   const key=hash(cardIdentity(card));if(!excludedCards.has(key)){excludedCards.add(key);console.log(`[LinkedIn] Empresa excluida (sin clic): ${card.company} | ${cleanCardTitle(card.key.split('\n')[0])}`);}
+   const refs=[...new Set((card.jobRefs||[]).map(jobId).filter((id):id is string=>!!id))];
+   if(refs.length===1)excludedIds.add(refs[0]);
+   return true;
+  };
+  const deferCard=(card:import('./linkedin-cards.ts').CardCandidate)=>{
+   if(skipCard(card))return true;
+   if(!hints.defer(card))return false;
+   const key=hash(cardIdentity(card));if(!deferredCards.has(key)){deferredCards.add(key);console.log(`[LinkedIn] Tarjeta similar ya revisada o excluida; diferida sin clic: ${cleanCardTitle(card.key.split('\n')[0])}`);}
+   return true;
+  };
+  const observeCards=async()=>{
+   const rows:import('./linkedin-cards.ts').CardCandidate[]=await p.evaluate(cardSnapshot,cardSelector);rows.forEach(skipCard);
+   const selected=rows.filter(isSelectedCard);const id=jobId(p.url());
+   if(id&&selected.length===1&&companyExcluded(selected[0].company)){
+    const title=cleanCardTitle(selected[0].key.split('\n')[0]);
+    if(selectionEvidence(title,id,await p.title(),await p.evaluate(detailTitleSnapshot,title))&&jobId(p.url())===id)excludedIds.add(id);
+   }
+   return rows;
+  };
   const captured=new Set<string>();const capturedKeys=new Set<string>();let reused=0;const observedDescriptions=new Map<string,string>();
   const captureVisible=async(id:string,searchPage:string,expected?:string):Promise<boolean>=>{
-   if(captured.has(id))return true;
-   const cached=localCache.get(id);if(cached){const j=cachedJob(cached)!;audit.push({...cached,reusedLocal:true});out.push(j);captured.add(id);for(const k of pending.get(id)||[])capturedKeys.add(k);persistAudit();reused++;return true;}
+   if(excludedIds.has(id)||captured.has(id))return true;
+   const cached=localCache.get(id);if(cached){if(companyExcluded(cached.company)){excludedIds.add(id);return true;}const j=cachedJob(cached)!;audit.push({...cached,reusedLocal:true});out.push(j);captured.add(id);for(const k of pending.get(id)||[])capturedKeys.add(k);persistAudit();reused++;return true;}
    const heading=p.getByRole('heading',{name:/^(acerca del empleo|acerca del puesto|sobre el empleo|about the job)$/i});
    await Promise.any([heading.first().waitFor({state:'visible',timeout:8000}),p.locator('#job-details, .jobs-description__content, .show-more-less-html__markup').first().waitFor({state:'visible',timeout:8000})]).catch(()=>{});guard();
    checkAccess(200,p.url(),await p.locator('body').innerText({timeout:10000}));
@@ -85,6 +113,7 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
    });
    if(!d.title||!d.company||!d.description||jobId(p.url())!==id)return false;
    if(expected&&cleanCardTitle(d.title).toLowerCase()!==cleanCardTitle(expected).toLowerCase())return false;
+   if(companyExcluded(d.company)){hints.remember(d.title,d.company);excludedIds.add(id);console.log(`[LinkedIn] Empresa excluida en detalle: ${d.company} | ${d.title}`);audit.push({id,title:d.title,company:d.company,observedAt:new Date().toISOString(),accepted:false,reasons:['empresa excluida']});persistAudit();return true;}
    // A changing detail pane can momentarily show a previous job's description.
    // If observed under another ID, defer this capture to ordinary detail navigation.
    const descriptionKey=hash(d.description);if(expected&&observedDescriptions.has(descriptionKey)&&observedDescriptions.get(descriptionKey)!==id)return false;
@@ -98,7 +127,7 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
    const j=mapVisibleDetail(id,d,now,recentSearchAt);const reasons=detailReasons(d,now,recentSearchAt);audit.push({id,url:p.url(),...d,metadataSource:metadata.metadataSource,metadataCandidates:metadata.metadataCandidates,locationFromDescription:explicit.location,parsedDate:parseVisibleDate(d.dateText,d.datetime||undefined,now),recentSearchAt:recentSearchAt||null,dateEvidence:recentSearchAt?'filtro LinkedIn últimas 24 h':'fecha visible',accepted:!!j,reasons});
    console.log(`[LinkedIn] ${id}: ${j?'extraída':reasons.join('; ')||'normalización fallida'} | ${d.title||'(sin título)'} | descripción: ${d.description.length} caracteres`);
    if(j)out.push(j);
-   persistAudit();if(j){localCache.put(audit[audit.length-1]);for(const k of pending.get(id)||[])capturedKeys.add(k);}captured.add(id);observedDescriptions.set(descriptionKey,id);
+   persistAudit();if(j){hints.remember(d.title,d.company);localCache.put(audit[audit.length-1]);for(const k of pending.get(id)||[])capturedKeys.add(k);}captured.add(id);observedDescriptions.set(descriptionKey,id);
    history.mark(pending.get(id)||[]);history.persist();
    return true;
   };
@@ -113,18 +142,18 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
    await link.first().waitFor({state:'attached',timeout:7000}).catch(()=>{});guard();
    const actualUrl=p.url();if(!searchContext(actualUrl,i)){stopReason='página o filtro de 24 h no confirmado';console.warn(`[LinkedIn] ${q}: ${stopReason}, página ${i+1}`);break;}
    searchHistory.mark(q,loc);const bodyText=await p.locator('body').innerText({timeout:10000});const reported=resultCount(bodyText);if(reported!==null&&(i===0||total===null))total=reported;
-   const visibleCards=await p.evaluate(cardSnapshot,cardSelector);const signature=visibleCards.length?hash(visibleCards.map((r:any)=>cardIdentity(r)).sort().join('\n---\n')):'';
+   const visibleCards=await observeCards();const signature=visibleCards.length?hash(visibleCards.map((r:any)=>cardIdentity(r)).sort().join('\n---\n')):'';
    if(i>0&&signature&&signatures.has(signature)){stopReason='página repetida: listado sin cambio';console.warn(`[LinkedIn] ${q}: ${stopReason}`);break;}
    if(signature)signatures.add(signature);
    groupReport.pagesVisited++;
-   const scan=await collectRenderedIds((advance)=>p.evaluate(resultSnapshot,advance),jobId,()=>sleep(1000),guard);
+   const scan=await collectRenderedIds(async(advance)=>{await observeCards();const snap=await p.evaluate(resultSnapshot,advance);for(const row of snap.companyRefs||[]){if(companyExcluded(row.company)){const id=jobId(row.href);if(id&&!excludedIds.has(id)){excludedIds.add(id);console.log(`[LinkedIn] Empresa excluida (sin abrir detalle): ${row.company} | ${id}`);}}}return snap;},jobId,()=>sleep(1000),guard);
    const controls=await p.evaluate(paginationControls);guard();
    const lateCount=resultCount(await p.locator('body').innerText({timeout:10000}));if(lateCount!==null&&(i===0||total===null))total=lateCount;
    const nextVisible=controls.next||controls.pageButtons.some((label:string)=>Number(label.match(/\d+$/)?.[0])===i+2);
    planned=plannedPages(total,pageCap,i+1,nextVisible);
    groupReport.totalReported=total;groupReport.pagesPlanned=planned;
-   let ids=scan.ids;let cardFallback:any=null;
-   const selectedId=jobId(p.url());if(full&&selectedId&&ids.includes(selectedId)){const visibleSelected=(await p.evaluate(cardSnapshot,cardSelector)).filter(isSelectedCard);if(visibleSelected.length===1){const title=cleanCardTitle(visibleSelected[0].key.split('\n')[0]);if(selectionEvidence(title,selectedId,await p.title(),await p.evaluate(detailTitleSnapshot,title)))await captureVisible(selectedId,p.url(),title);}}
+   let ids=scan.ids.filter(id=>!excludedIds.has(id));let cardFallback:any=null;
+   const selectedId=jobId(p.url());if(full&&selectedId&&ids.includes(selectedId)){const visibleSelected=(await p.evaluate(cardSnapshot,cardSelector)).filter(isSelectedCard);if(visibleSelected.length===1&&!skipCard(visibleSelected[0])){const title=cleanCardTitle(visibleSelected[0].key.split('\n')[0]);if(selectionEvidence(title,selectedId,await p.title(),await p.evaluate(detailTitleSnapshot,title)))await captureVisible(selectedId,p.url(),title);}}
    // The new interface may render cards as buttons with no exposed job ID.
    // Keep the same global cap, and spread ordinary UI selections across queries.
    if(budget.can('card')&&(full?(ids.length<=1||ids.length<visibleCards.length):(ids.length<=1&&cardAttempts<opt.maxDetailsPerRun&&cardAttempts-groupStart<quota))){
@@ -137,15 +166,17 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
     const remember=(id:string,card:any)=>{const key=fingerprint(card);cycleKeys.add(key);if(!pending.has(id))pending.set(id,new Set());pending.get(id)!.add(key);};
     const selectedNow=(await p.evaluate(cardSnapshot,cardSelector)).filter(isSelectedCard);
     const currentNow=jobId(p.url());
-    if(currentNow&&ids.includes(currentNow)&&selectedNow.length===1){remember(currentNow,selectedNow[0]);if(full){const title=cleanCardTitle(selectedNow[0].key.split('\n')[0]);if(selectionEvidence(title,currentNow,await p.title(),await p.evaluate(detailTitleSnapshot,title))){guard();await captureVisible(currentNow,p.url(),title);}}}
+    if(currentNow&&ids.includes(currentNow)&&selectedNow.length===1&&!skipCard(selectedNow[0])){remember(currentNow,selectedNow[0]);if(full){const title=cleanCardTitle(selectedNow[0].key.split('\n')[0]);if(selectionEvidence(title,currentNow,await p.title(),await p.evaluate(detailTitleSnapshot,title))){guard();await captureVisible(currentNow,p.url(),title);}}}
     cardFallback=await activateRenderedCards({known:ids,limit:Math.min(available,budget.remaining,2),guard,currentId:()=>jobId(p.url()),
-      read:()=>p.evaluate(cardSnapshot,cardSelector),
-      priority:(card)=>cycleKeys.has(fingerprint(card))?Number.MAX_SAFE_INTEGER:history.priority(fingerprint(card)),
+      read:observeCards,
+      exclude:(card)=>deferCard(card)||capturedKeys.has(fingerprint(card)),
+      priority:(card)=>cardPriority(card,history.priority(fingerprint(card)),cycleKeys.has(fingerprint(card))),
       activate:async(card)=>{
        guard();if(!budget.can('card'))return {skip:'presupuesto de navegación'};if(capturedKeys.has(fingerprint(card)))return {skip:'tarjeta similar ya recuperada en este ciclo; identidad no confirmada, diferida'};const current=await p.evaluate(cardSnapshot,cardSelector);const exact=current.filter((r:any)=>cardIdentity(r)===cardIdentity(card));if(exact.length!==1)return {skip:'tarjeta ya no localizada de forma única (sin clic)'};
+       if(deferCard(exact[0]))return {skip:'empresa excluida o tarjeta similar diferida (sin clic)'};
        const target=p.locator(cardSelector).nth(exact[0].index);
        const rawTitle=exact[0].key.split('\n')[0];const title=cleanCardTitle(rawTitle);const prior=jobId(p.url());const wasSelected=isSelectedCard(exact[0]);
-       const record:any={expectedTitle:title,rawTitle,wasSelected,beforeId:prior,method:'click en título',afterId:null,pageTitle:'',detailTitles:[],confirmed:false};
+       const record:any={priorityTier:cardTier(exact[0]),expectedTitle:title,rawTitle,wasSelected,beforeId:prior,method:'click en título',afterId:null,pageTitle:'',detailTitles:[],confirmed:false};
        selectionLog.push(record);
        // Prefer the exact job title. If its markup is ambiguous, use the identified
        // card's own ordinary selection surface, never nested action controls.
@@ -186,7 +217,7 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
        console.warn(`[LinkedIn] ${record.reason}: ${title} (ID ${record.afterId||'-'}, anterior ${prior||'-'})`);return null;
       }});
     cardFallback.selections=selectionLog;
-    cardAttempts+=cardFallback.attempts;ids=cardFallback.ids;console.log(`[LinkedIn] tarjetas sin enlace: ${cardFallback.candidates} candidatas, ${cardFallback.attempts} selecciones, ${cardFallback.ids.length} IDs confirmados`);
+    cardAttempts+=cardFallback.attempts;ids=cardFallback.ids.filter((id:string)=>!excludedIds.has(id));console.log(`[LinkedIn] tarjetas sin enlace: ${cardFallback.candidates} candidatas, ${cardFallback.attempts} selecciones, ${cardFallback.ids.length} IDs confirmados`);
    }
    coverage.push({query:q,location:loc,page:i+1,start:i*25,totalReported:total,pagesPlanned:planned,nextVisible,...scan,ids,cardFallback,coverageWarning:ids.length<=1?'0 o 1 ID reconocido: cobertura no verificada':cardFallback?(full?'verificar tarjetas no identificadas o ambiguas':'cobertura parcial: selección de tarjetas limitada'):scan.coverageWarning});
    mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'linkedin-coverage.json'),JSON.stringify({searches:coverage,queryCoverage,partial:true},null,2),{mode:0o600});
@@ -200,14 +231,14 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
   console.log(`[LinkedIn] ${q}: ${groupReport.pagesVisited}/${groupReport.pagesPlanned} páginas; ${groupIds.size}/${total??'?'} identificadores; ${stopReason}`);
   }
   // Round robin over searches, without throwing away surplus candidates before deduplication.
-  const selected=selectDetails(groups,full?undefined:opt.maxDetailsPerRun);
-  console.log(`[LinkedIn] ${found.size} identificadores únicos; ${selected.length} detalles a revisar; ${Math.max(0,found.size-selected.length)} fuera del límite por ciclo`);
+  const selected=selectDetails(groups.map(g=>g.filter(id=>!excludedIds.has(id))),full?undefined:opt.maxDetailsPerRun);
+  console.log(`[LinkedIn] ${found.size} identificadores únicos; ${selected.length} detalles a revisar; ${excludedCards.size} tarjetas excluidas por empresa; ${excludedIds.size} IDs excluidos`);
   const reportCoverage=()=>{const audited=new Set(audit.filter(x=>x.title&&x.description).map(x=>x.id));const accepted=new Set(audit.filter(x=>x.accepted).map(x=>x.id));for(const g of queryCoverage){const ids=new Set<string>(coverage.filter(x=>x.query===g.query&&x.location===g.location).flatMap(x=>x.ids));g.detailsExtracted=[...ids].filter(id=>audited.has(id)).length;g.accepted=[...ids].filter(id=>accepted.has(id)).length;g.notExtracted=ids.size-g.detailsExtracted;g.complete=Boolean(g.discoveryComplete)&&g.notExtracted===0;}
-   mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'linkedin-coverage.json'),JSON.stringify({searches:coverage,queryCoverage,pageCap,unique:found.size,selected:selected.length,notSelected:Math.max(0,found.size-selected.length),detailsExtracted:audited.size,accepted:accepted.size,partial:queryCoverage.length<totalGroups||audit.length<selected.length||queryCoverage.some(g=>!g.complete),maxDetailsPerRun:full?null:opt.maxDetailsPerRun,fullDiscovery:full,cardAttempts,historyEntries:history.size,rotation:true,navigationBudget:budget.snapshot(),searchGroupsTotal:totalGroups,searchGroupsVisited:queryCoverage.length,reusedLocal:reused,coverageLimitedByBudget:!budget.can('search')||!budget.can('detail')},null,2),{mode:0o600});};
+   mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'linkedin-coverage.json'),JSON.stringify({searches:coverage,queryCoverage,pageCap,unique:found.size,selected:selected.length,notSelected:Math.max(0,found.size-selected.length),detailsExtracted:audited.size,accepted:accepted.size,partial:queryCoverage.length<totalGroups||audit.length<selected.length||queryCoverage.some(g=>!g.complete),maxDetailsPerRun:full?null:opt.maxDetailsPerRun,fullDiscovery:full,cardAttempts,historyEntries:history.size,rotation:true,navigationBudget:budget.snapshot(),searchGroupsTotal:totalGroups,searchGroupsVisited:queryCoverage.length,reusedLocal:reused,excludedCompanyCards:excludedCards.size,excludedCompanyIds:excludedIds.size,deferredSimilarCards:deferredCards.size,coverageLimitedByBudget:!budget.can('search')||!budget.can('detail')},null,2),{mode:0o600});};
   reportCoverage();
   for(const id of selected){
-   if(captured.has(id))continue;
-   const cached=localCache.get(id);if(cached){audit.push({...cached,reusedLocal:true});out.push(cachedJob(cached)!);captured.add(id);persistAudit();reused++;continue;}
+   if(excludedIds.has(id)||captured.has(id))continue;
+   const cached=localCache.get(id);if(cached){if(companyExcluded(cached.company)){excludedIds.add(id);continue;}audit.push({...cached,reusedLocal:true});out.push(cachedJob(cached)!);captured.add(id);persistAudit();reused++;continue;}
    if(!await go(found.get(id)!,'detail'))break;
    const ok=await captureVisible(id,found.get(id)!);
    if(!ok){audit.push({id,url:p.url(),accepted:false,reasons:['detalle no confirmado o incompleto']});persistAudit();console.warn(`[LinkedIn] ${id}: detalle no confirmado o incompleto`);}
@@ -215,5 +246,5 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
   }
   reportCoverage();console.log('[LinkedIn] Navegación:',JSON.stringify(budget.snapshot()),'reutilizadas:',reused);
   return out;
- }catch(e){if(e instanceof LinkedInBlocked)saveCooldown(dir,e);atomicJson(join(dir,'linkedin-interruption.json'),{at:new Date().toISOString(),reason:e instanceof Error?e.message:String(e),completeOffers:out.length,auditRows:audit.length,blocked:e instanceof LinkedInBlocked,until:e instanceof LinkedInBlocked?e.until:null},{pretty:true});if(out.length){console.warn(`[LinkedIn] Extracción interrumpida: ${e instanceof Error?e.message:'error'}. Se conservan ${out.length} ofertas completas; no se reintenta el acceso en este ciclo.`);return out;}throw e;}finally{try{persistAudit();atomicJson(join(dir,'linkedin-navigation-last.json'),{at:new Date().toISOString(),...budget.snapshot(),completeOffers:out.length},{pretty:true});}finally{await ctx.close();}}
+ }catch(e){if(e instanceof LinkedInBlocked)saveCooldown(dir,e);atomicJson(join(dir,'linkedin-interruption.json'),{at:new Date().toISOString(),reason:e instanceof Error?e.message:String(e),completeOffers:out.length,auditRows:audit.length,blocked:e instanceof LinkedInBlocked,until:e instanceof LinkedInBlocked?e.until:null},{pretty:true});if(out.length){console.warn(`[LinkedIn] Extracción interrumpida: ${e instanceof Error?e.message:'error'}. Se conservan ${out.length} ofertas completas; no se reintenta el acceso en este ciclo.`);return out;}throw e;}finally{try{persistAudit();atomicJson(join(dir,'linkedin-navigation-last.json'),{at:new Date().toISOString(),...budget.snapshot(),completeOffers:out.length,excludedCompanyCards:excludedCards.size,excludedCompanyIds:excludedIds.size,deferredSimilarCards:deferredCards.size},{pretty:true});}finally{await ctx.close();}}
 }

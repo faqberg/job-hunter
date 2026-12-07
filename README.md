@@ -57,3 +57,9 @@ Por defecto solo se consulta y evalúa LinkedIn. Las ofertas pendientes de otros
 ### 1.2.21 — Ciclo amplio de LinkedIn
 
 `npm run linkedin:full` ejecuta una sola vez LinkedIn → Groq → Telegram, sin el límite fijo de descripciones. Recorre páginas según la evidencia visible (máximo de seguridad 20 por búsqueda), deduplica IDs y conserva el informe de cobertura. No garantiza extraer todos los resultados del portal: respeta bloqueos, sesión, pausas y selección segura de tarjetas. No uses el modo contra restricciones del sitio. El comando ignora otras fuentes, conserva sus pendientes, evalúa también ofertas notificadas y evita reenviarlas. La evaluación admite presencialidad local, separa brechas técnicas de restricciones explícitas y conserva el presupuesto de Groq. `--force-groq` es opcional para omitir caché. `npm run once` mantiene el límite configurado original. Revisar `data/linkedin-coverage.json`, `data/linkedin-audit.json` y `data/last-cycle.json`.
+
+### Actualización 1.2.31: reclasificación local
+
+`npm run replay:reclassify` aplica la política actual al informe completo `data/groq-replay.json` y envía las recomendaciones vigentes que todavía no fueron notificadas. `npm run replay:reclassify -- --preview` permite revisar sin enviar. El resultado queda en `data/groq-replay-reclassified.json`; no se sobrescribe el informe original ni se consulta Groq o LinkedIn. Para nuevas evaluaciones, `npm run replay:send` conserva su funcionamiento.
+
+Con el umbral regular predeterminado de 60, las ofertas en español, elegibles y vigentes con 40–59 puntos se clasifican como exploratorias, independientemente del potencial estimado por la IA. El potencial es informativo. Se respetan exclusiones, límites e historial. La prioridad local por título de tarjetas se utiliza para ordenar clics de selección, no para descartar ofertas; no aumenta los presupuestos de navegación.
