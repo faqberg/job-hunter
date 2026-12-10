@@ -3,19 +3,21 @@ import {pathToFileURL} from 'node:url';
 import {config,env} from './config.ts';
 import {keys,type Job} from './model.ts';
 import {prefilter as evaluate} from './filter.ts';
-import {Groq,type Assessment} from './ai.ts';
+import {Groq,OfferAssessmentError,type Assessment} from './ai.ts';
 import {lock} from './store.ts';
 import {format} from './telegram.ts';
 import {atomicJson} from './atomic-json.ts';
 import {errorText} from './util.ts';
 import {recommendation} from './recommendation.ts';
 import {loadLocalJobs} from './replay-local.ts';
+import {localExclusion,assessmentPriority} from './assessment-router.ts';
 
 export {jobsFromAudit} from './replay-local.ts';
 export async function replay(jobs:Job[],c:any,groq:{assess:(j:Job,c:any,force?:boolean)=>Promise<Assessment>},force=false,save:(report:any)=>void=()=>{},log:(...args:any[])=>void=console.log){
  const reasons:Record<string,number>={};
- const candidates=jobs.map(j=>({j,e:evaluate(j,c)})).filter(({e})=>{reasons[e.reason]=(reasons[e.reason]||0)+1;return e.accepted;}).sort((a,b)=>b.e.score-a.e.score||Date.parse(b.j.publishedAt||'1970-01-01')-Date.parse(a.j.publishedAt||'1970-01-01'));
- const report={at:new Date().toISOString(),schemaVersion:4,force,total:jobs.length,filters:reasons,candidates:candidates.length,evaluated:0,duplicates:0,recommended:0,compatible:0,exploratory:0,complete:false,error:null as string|null,failedJob:null as {id:string;title:string;company:string}|null,results:[] as any[]};
+ const localExcluded:{id:string;title:string;company:string;reason:string}[]=[];
+ const candidates=jobs.map(j=>({j,e:evaluate(j,c)})).filter(({j,e})=>{const local=e.accepted?localExclusion(j,c):null;const reason=local||e.reason;reasons[reason]=(reasons[reason]||0)+1;if(local)localExcluded.push({id:j.id,title:j.title,company:j.company,reason:local});return e.accepted&&!local;}).sort((a,b)=>assessmentPriority(b.j)-assessmentPriority(a.j)||Date.parse(b.j.publishedAt||'1970-01-01')-Date.parse(a.j.publishedAt||'1970-01-01'));
+ const report={at:new Date().toISOString(),schemaVersion:4,force,total:jobs.length,filters:reasons,localExcluded,candidates:candidates.length,evaluated:0,duplicates:0,recommended:0,compatible:0,exploratory:0,complete:false,batchFinished:false,failedOffers:[] as {id:string;title:string;company:string;error:string}[],error:null as string|null,failedJob:null as {id:string;title:string;company:string}|null,results:[] as any[]};
  const batch=new Set<string>();
  log('Filtros:',reasons);
  save(report);
@@ -25,7 +27,7 @@ export async function replay(jobs:Job[],c:any,groq:{assess:(j:Job,c:any,force?:b
    // Recheck freshness before sending anything to the model; never renew dates.
    if(!evaluate(j,c).accepted)continue;
    report.failedJob={id:j.id,title:j.title,company:j.company};
-   const a=await groq.assess(j,c,force);
+   let a:Assessment;try{a=await groq.assess(j,c,force);}catch(err){if(!(err instanceof OfferAssessmentError))throw err;const error=errorText(err);report.failedOffers.push({...report.failedJob,error});report.failedJob=null;log(`[Groq] Oferta pendiente; continúa el replay: ${error}`);save(report);continue;}
    report.failedJob=null;
    ks.forEach(k=>batch.add(k));
    const category=evaluate(j,c).accepted?recommendation(a,j,c):'none';const recommended=category!=='none';
@@ -35,7 +37,7 @@ export async function replay(jobs:Job[],c:any,groq:{assess:(j:Job,c:any,force?:b
    else log(`[Groq] ${a.score}/${c.minScore} | ${j.title} | ${!a.spanish?'idioma rechazado':!a.eligible?'restricciones de elegibilidad':'compatibilidad insuficiente'} | ${a.resumen}`);
    save(report);
   }
-  report.complete=true;save(report);return report;
+  report.batchFinished=true;report.complete=report.failedOffers.length===0;save(report);return report;
  }catch(e){report.error=errorText(e);try{save(report);}catch{}throw e;}
 }
 async function main(){
@@ -53,6 +55,7 @@ async function main(){
   const file=join(dir,'groq-replay.json');
   const report=await replay(jobs,c,g,args.has('--force'),r=>atomicJson(file,{...r,localSources:loaded.sources,localDuplicates:loaded.duplicates,localWarnings:loaded.warnings},{pretty:true}));
   console.log(`[Replay] Evaluadas: ${report.evaluated}; recomendadas: ${report.recommended} (${report.compatible} compatibles, ${report.exploratory} exploratorias); duplicadas: ${report.duplicates}; tokens adicionales/reservados: ${g.used()-before}. Informe: ${file}`);
+  if(report.failedOffers.length)console.warn(`[Replay] ${report.failedOffers.length} ofertas con JSON inválido conservadas en las fuentes locales; repetí el replay para reintentarlas. Las recomendaciones válidas pueden enviarse.`);
  }finally{release();}
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)main().catch(e=>{console.error(errorText(e));process.exitCode=1;});

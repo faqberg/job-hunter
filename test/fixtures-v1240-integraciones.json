@@ -1,0 +1,237 @@
+{
+  "cards": [
+    {
+      "index": 0,
+      "slot": "scroll:8:10",
+      "key": "Seleccionado, Desarrollador/a Semi Senior  (empleo verificado)\nDesarrollador/a Semi Senior\nMailAmericas",
+      "company": "MailAmericas"
+    },
+    {
+      "index": 1,
+      "slot": "scroll:119:10",
+      "key": "Infrastructure Architect – Active Directory & Identity (Empleo verificado)\nInfrastructure Architect – Active Directory & Identity\nSoftware Mind Americas",
+      "company": "Software Mind Americas"
+    },
+    {
+      "index": 2,
+      "slot": "scroll:234:10",
+      "key": "Desarrollador PHP SSR / SR (Empleo verificado)\nDesarrollador PHP SSR / SR\nVerifarma",
+      "company": "Verifarma"
+    },
+    {
+      "index": 3,
+      "slot": "scroll:345:10",
+      "key": "Senior Product Owner - SuccessFactors Career Development (Empleo verificado)\nSenior Product Owner - SuccessFactors Career Development\nSAP",
+      "company": "SAP"
+    },
+    {
+      "index": 4,
+      "slot": "scroll:460:10",
+      "key": "Developer C++ SSR/SR (Empleo verificado)\nDeveloper C++ SSR/SR\nCDA Informática",
+      "company": "CDA Informática"
+    },
+    {
+      "index": 5,
+      "slot": "scroll:603:10",
+      "key": "SAP Project Manager (Empleo verificado)\nSAP Project Manager\nCognizant",
+      "company": "Cognizant"
+    },
+    {
+      "index": 6,
+      "slot": "scroll:698:10",
+      "key": "BI Analyst\nBI Analyst\nASSIST CARD",
+      "company": "ASSIST CARD"
+    },
+    {
+      "index": 7,
+      "slot": "scroll:793:10",
+      "key": "Consultor Senior / Solution Architect SAP PaPM\nConsultor Senior / Solution Architect SAP PaPM\nC&S Informática",
+      "company": "C&S Informática"
+    },
+    {
+      "index": 8,
+      "slot": "scroll:908:10",
+      "key": "Programador de PLC\nProgramador de PLC\nJL Consultores (Búsqueda y Selección de Personal)",
+      "company": "JL Consultores (Búsqueda y Selección de Personal)"
+    },
+    {
+      "index": 9,
+      "slot": "scroll:1019:10",
+      "key": "SAP SD Consultant (Empleo verificado)\nSAP SD Consultant\nCognizant",
+      "company": "Cognizant"
+    },
+    {
+      "index": 10,
+      "slot": "scroll:1114:10",
+      "key": "Machine Learning Engineer, Fraud & Abuse Detection (Empleo verificado)\nMachine Learning Engineer, Fraud & Abuse Detection\nTelnyx",
+      "company": "Telnyx"
+    },
+    {
+      "index": 11,
+      "slot": "scroll:1229:10",
+      "key": "Backend Developer - Facturación\nBackend Developer - Facturación\nMendel",
+      "company": "Mendel"
+    },
+    {
+      "index": 12,
+      "slot": "scroll:1324:10",
+      "key": "Payment Switch Engineer – BASE24 EPS | Remoto\nPayment Switch Engineer – BASE24 EPS | Remoto\nAzkait",
+      "company": "Azkait"
+    },
+    {
+      "index": 13,
+      "slot": "scroll:1439:10",
+      "key": "Senior Business Intelligence - AR-Buenos Aires (Empleo verificado)\nSenior Business Intelligence - AR-Buenos Aires\nGlobant",
+      "company": "Globant"
+    },
+    {
+      "index": 14,
+      "slot": "scroll:1586:10",
+      "key": "Sr Software Engineer Backend (Empleo verificado)\nSr Software Engineer Backend\nPedidosYa",
+      "company": "PedidosYa"
+    },
+    {
+      "index": 15,
+      "slot": "scroll:1729:10",
+      "key": "Product Expert, Customer Experience (Empleo verificado)\nProduct Expert, Customer Experience\nAir Liquide",
+      "company": "Air Liquide"
+    },
+    {
+      "index": 16,
+      "slot": "scroll:1824:10",
+      "key": "Infrastructure Migration and Modernization GTM, Worldwide Specialists Organization (Empleo verificado)\nInfrastructure Migration and Modernization GTM, Worldwide Specialists Organization\nAmazon Web Services (AWS)",
+      "company": "Amazon Web Services (AWS)"
+    },
+    {
+      "index": 17,
+      "slot": "scroll:1939:10",
+      "key": "Consultor/a SAP Treasury (TRM)\nConsultor/a SAP Treasury (TRM)\nC&S Informática",
+      "company": "C&S Informática"
+    },
+    {
+      "index": 18,
+      "slot": "scroll:2034:10",
+      "key": "Tech & Marketing Operations Specialist (Empleo verificado)\nTech & Marketing Operations Specialist\nAleph",
+      "company": "Aleph"
+    },
+    {
+      "index": 19,
+      "slot": "scroll:2129:10",
+      "key": "Consultor/a SAP Treasury (TRM)\nConsultor/a SAP Treasury (TRM)\nEmpleos IT Argentina",
+      "company": "Empleos IT Argentina"
+    },
+    {
+      "index": 20,
+      "slot": "scroll:2224:10",
+      "key": "Forward Deployed Engineer II, Generative AI, Global Service Delivery (English, Spanish) (Empleo verificado)\nForward Deployed Engineer II, Generative AI, Global Service Delivery (English, Spanish)\nGoogle",
+      "company": "Google"
+    },
+    {
+      "index": 21,
+      "slot": "scroll:2339:10",
+      "key": "Principal Software Engineer - FastAPI & Vue - Remote - Latin America (Empleo verificado)\nPrincipal Software Engineer - FastAPI & Vue - Remote - Latin America\nFullStack",
+      "company": "FullStack"
+    },
+    {
+      "index": 22,
+      "slot": "scroll:2454:10",
+      "key": "Mid-Level Backend Engineer - Ruby on Rails + PostgreSQL - Remote - Latin America (Empleo verificado)\nMid-Level Backend Engineer - Ruby on Rails + PostgreSQL - Remote - Latin America\nFullStack",
+      "company": "FullStack"
+    },
+    {
+      "index": 23,
+      "slot": "scroll:2569:10",
+      "key": "Analista Jr  Comex y Logística\nAnalista Jr  Comex y Logística\nHires LATAM",
+      "company": "Hires LATAM"
+    },
+    {
+      "index": 24,
+      "slot": "scroll:2680:10",
+      "key": "Consultor/a SAP EC-CS Senior | SAP S/4HANA Private Cloud | Retail | Remoto LATAM con Viajes a Panamá - Argentina (Empleo verificado)\nConsultor/a SAP EC-CS Senior | SAP S/4HANA Private Cloud | Retail | Remoto LATAM con Viajes a Panamá - Argentina\nSapindex",
+      "company": "Sapindex"
+    }
+  ],
+  "positions": [
+    [
+      "scroll:8:10",
+      "scroll:119:10",
+      "scroll:234:10",
+      "scroll:345:10",
+      "scroll:460:10",
+      "scroll:603:10",
+      "scroll:698:10",
+      "scroll:793:10",
+      "scroll:908:10",
+      "scroll:1019:10",
+      "scroll:1114:10",
+      "scroll:1229:10",
+      "scroll:1324:10",
+      "scroll:1439:10",
+      "scroll:1586:10",
+      "scroll:1729:10",
+      "scroll:1824:10",
+      "scroll:1939:10",
+      "scroll:2034:10",
+      "scroll:2129:10",
+      "scroll:2224:10",
+      "scroll:2339:10",
+      "scroll:2454:10",
+      "scroll:2569:10",
+      "scroll:2680:10"
+    ],
+    [
+      "scroll:8:10",
+      "scroll:119:10",
+      "scroll:234:10",
+      "scroll:330:10",
+      "scroll:445:10",
+      "scroll:588:10",
+      "scroll:683:10",
+      "scroll:778:10",
+      "scroll:893:10",
+      "scroll:1004:10",
+      "scroll:1099:10",
+      "scroll:1214:10",
+      "scroll:1309:10",
+      "scroll:1424:10",
+      "scroll:1571:10",
+      "scroll:1714:10",
+      "scroll:1809:10",
+      "scroll:1924:10",
+      "scroll:2019:10",
+      "scroll:2114:10",
+      "scroll:2209:10",
+      "scroll:2324:10",
+      "scroll:2439:10",
+      "scroll:2554:10",
+      "scroll:2665:10"
+    ],
+    [
+      "scroll:8:10",
+      "scroll:119:10",
+      "scroll:234:10",
+      "scroll:330:10",
+      "scroll:445:10",
+      "scroll:573:10",
+      "scroll:668:10",
+      "scroll:763:10",
+      "scroll:878:10",
+      "scroll:989:10",
+      "scroll:1084:10",
+      "scroll:1199:10",
+      "scroll:1294:10",
+      "scroll:1409:10",
+      "scroll:1556:10",
+      "scroll:1699:10",
+      "scroll:1794:10",
+      "scroll:1909:10",
+      "scroll:2004:10",
+      "scroll:2099:10",
+      "scroll:2194:10",
+      "scroll:2309:10",
+      "scroll:2424:10",
+      "scroll:2539:10",
+      "scroll:2650:10"
+    ]
+  ]
+}

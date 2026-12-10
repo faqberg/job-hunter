@@ -1,13 +1,71 @@
 // Fallback for rendered, keyboard-accessible job cards without href or job ID.
 // Only ordinary UI selection; no private APIs, hidden data or restriction bypass.
-// Recognize only the two observed rendered card signatures, not arbitrary
-// role=button elements (which may be unrelated actions). The December 7
-// diagnostic confirms a second class family. Keep the old family too.
+// Known signatures are preferred. Unknown layouts require independently
+// corroborated job-card structure, never arbitrary role=button elements.
+// December 9: makg4m/makf1m/makh99 appears once per reported result.
 export const cardSelector=[
  'div[role="button"][tabindex].i5rg3i.i5rf1e.i5rh85.i5rko2.i5rko1',
  'div[role="button"][tabindex].juqg3i.juqf1e.juqh85.juqko3.juqko2',
+ 'div[role="button"][tabindex].makg4m.makf1m.makh99.makkqi.makkqh',
+ // December 10: same repeated result structure, regenerated CSS classes.
+ 'div[role="button"][tabindex].mqxg4z.mqxf1z.mqxiam.mqxkrd.mqxkrc',
 ].join(', ');
-export type CardCandidate={index:number;key:string;company?:string;companySource?:'explicit'|'line';jobRefs?:string[]};
+// Self-contained browser evaluation. Derive a page-local selector only from
+// rendered cards, their geometry and job-specific accessible controls.
+// A generic button family, repeated CSS classes or a count alone is not evidence.
+export function discoverCardSelector(known:string){
+ const base='div[role="button"][tabindex]';
+ const visible=(el:HTMLElement)=>{const r=el.getBoundingClientRect();return r.width>=160&&r.height>=38&&r.left<innerWidth*.55&&r.right<=innerWidth*.75&&getComputedStyle(el).visibility==='visible';};
+ const lines=(el:HTMLElement)=>(el.innerText||'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+ const knownRows=Array.from(document.querySelectorAll<HTMLElement>(known)).filter(el=>visible(el)&&lines(el).length>=2&&(el.innerText||'').length<=1200);
+ if(knownRows.length)return {selector:known,mode:'known',count:knownRows.length,reason:'firma conocida'};
+ const normalize=(s:string)=>s.normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
+ const hasJobRef=(el:HTMLElement)=>[el,...el.querySelectorAll<HTMLElement>('a[href*="/jobs/view/"], [data-job-id], [data-occludable-job-id], [data-job-urn]')].some(node=>{
+  if(!node.getClientRects().length||getComputedStyle(node).visibility!=='visible')return false;
+  if(node.tagName==='A'){try{const u=new URL(node.getAttribute('href')||'',location.href);if(u.origin===location.origin&&/^\/jobs\/view\/(?:[^/]*-)?\d+\/?$/.test(u.pathname))return true;}catch{}}
+  return ['data-job-id','data-occludable-job-id'].some(k=>/^\d+$/.test(node.getAttribute(k)||''))||/^urn:li:(?:fsd_|fs_)?jobPosting:\d+$/i.test(node.getAttribute('data-job-urn')||'');
+ });
+ const cue=(el:HTMLElement)=>{
+  if(hasJobRef(el))return true;
+  const title=normalize(lines(el)[0]||'').replace(/^(?:seleccionad[oa]|selected)\s*,\s*/,'').replace(/\s*\((?:empleo verificado|verified job)\)$/,'');
+  const controls=Array.from(el.querySelectorAll<HTMLElement>('button[aria-label]'));
+  // Some layouts put the dismiss control immediately next to the card.
+  const sibling=el.nextElementSibling as HTMLElement|null;
+  if(sibling?.matches('button[aria-label]'))controls.push(sibling);
+  return controls.some(b=>{
+   if(!b.getClientRects().length||getComputedStyle(b).visibility!=='visible')return false;
+   const label=normalize(b.getAttribute('aria-label')||'');
+   return /^(?:descartar|ocultar|dismiss|hide|no me interesa)\b/.test(label)&&(/\b(?:empleo|puesto|oferta|resultado|job|position|listing|result)\b/.test(label)||title.length>=5&&label.includes(title));
+  });
+ };
+ const families=new Map<string,HTMLElement[]>();
+ for(const el of Array.from(document.querySelectorAll<HTMLElement>(base))){
+  const text=el.innerText||'';if(!visible(el)||lines(el).length<3||text.length>1200||!cue(el))continue;
+  const classes=Array.from(el.classList).sort();if(!classes.length)continue;
+  const selector=base+classes.map(c=>'.'+CSS.escape(c)).join('');
+  const rows=families.get(selector)||[];rows.push(el);families.set(selector,rows);
+ }
+ const valid:{selector:string;count:number}[]=[];
+ for(const [selector,rows] of families){
+  // Do not let a generated selector also target unrelated controls.
+  const matches=Array.from(document.querySelectorAll<HTMLElement>(selector));
+  if(matches.length!==rows.length||matches.some(el=>!rows.includes(el)))continue;
+  // Require a coherent vertical list, not isolated buttons across the page.
+  const rects=rows.map(el=>el.getBoundingClientRect()).sort((a,b)=>a.top-b.top);
+  if(rects.some((r,i)=>Math.abs(r.left-rects[0].left)>24||Math.abs(r.width-rects[0].width)>32||(i>0&&r.top<rects[i-1].bottom-4)))continue;
+  let ancestor=rows[0].parentElement;
+  while(ancestor&&!rows.every(el=>ancestor!.contains(el)))ancestor=ancestor.parentElement;
+  if(!ancestor||ancestor===document.body||ancestor===document.documentElement)continue;
+  const bounds=ancestor.getBoundingClientRect();if(bounds.left>=innerWidth*.55||bounds.width>=innerWidth*.85)continue;
+  // A single unknown card is accepted only with an explicit rendered job ID/link;
+  // otherwise there is not enough repeated structural evidence.
+  if(rows.length===1&&!hasJobRef(rows[0]))continue;
+  valid.push({selector,count:rows.length});
+ }
+ if(valid.length===1)return {...valid[0],mode:'structural',reason:'familia de tarjetas alineadas con evidencia de empleo'};
+ return {selector:known,mode:'unrecognized',count:0,reason:valid.length?'familias estructurales ambiguas':'sin evidencia estructural suficiente'};
+}
+export type CardCandidate={index:number;key:string;company?:string;companySource?:'explicit'|'line';jobRefs?:string[];slot?:string;inView?:boolean};
 // Accessibility labels decorate titles, but are not part of the actual job title.
 export function cleanCardTitle(value:string){
  return value.normalize('NFKC').replace(/^\s*(?:seleccionad[oa]|selected)\s*,\s*/i,'').replace(/\s*\((?:empleo verificado|verified job)\)\s*$/i,'').replace(/\s+/g,' ').trim();
@@ -35,8 +93,11 @@ export function cardSnapshot(selector:string):CardCandidate[]{
   const companySource=names.length===1?'explicit' as const:company?'line' as const:undefined;
   const jobRefs:string[]=[];
   for(const a of el.querySelectorAll<HTMLAnchorElement>('a[href*="/jobs/view/"],a[href*="currentJobId="]'))if(a.getClientRects().length&&getComputedStyle(a).visibility==='visible')jobRefs.push(a.href);
-  for(const h of [el,...el.querySelectorAll<HTMLElement>('[data-job-id],[data-occludable-job-id]')])if(h.getClientRects().length&&getComputedStyle(h).visibility==='visible')for(const k of ['data-job-id','data-occludable-job-id']){const id=h.getAttribute(k);if(id&&/^\d+$/.test(id))jobRefs.push('/jobs/view/'+id+'/');}
-  return [{index,key:lines.slice(0,3).join('\n'),company,companySource,jobRefs}];
+  for(const h of [el,...el.querySelectorAll<HTMLElement>('[data-job-id],[data-occludable-job-id],[data-job-urn],[data-entity-urn],[data-urn]')])if(h.getClientRects().length&&getComputedStyle(h).visibility==='visible')for(const k of ['data-job-id','data-occludable-job-id','data-job-urn','data-entity-urn','data-urn']){const raw=h.getAttribute(k)||'';const id=(k==='data-job-id'||k==='data-occludable-job-id')&&/^\d+$/.test(raw)?raw:raw.match(/^urn:li:(?:fsd_|fs_)?jobPosting:(\d+)$/i)?.[1];if(id)jobRefs.push('/jobs/view/'+id+'/');}
+  const bounds=scrollParent?.getBoundingClientRect();
+  const slot=bounds?`scroll:${Math.round(r.top-bounds.top+scrollParent!.scrollTop)}:${Math.round(r.left-bounds.left)}`:`document:${Math.round(r.top+window.scrollY)}:${Math.round(r.left+window.scrollX)}`;
+  const inView=r.bottom>Math.max(0,bounds?.top??0)+8&&r.top<Math.min(innerHeight,bounds?.bottom??innerHeight)-8;
+  return [{index,key:lines.slice(0,3).join('\n'),company,companySource,jobRefs,slot,inView}];
  });
 }
 export function uniqueCardCandidates(rows:CardCandidate[]){
@@ -63,6 +124,25 @@ export async function activateRenderedCards(opts:{read:()=>Promise<CardCandidate
 }
 
 // Visible selected-job evidence. The browser tab can lag behind the detail pane.
+// The title and employer can themselves contain pipes. When a known title
+// is available, match the complete prefix rather than splitting at the first pipe.
+export function jobTabParts(pageTitle:string,expected?:string):{title:string;company:string}|null{
+ const suffix=/\s*\|\s*LinkedIn\s*$/i;
+ if(!suffix.test(pageTitle))return null;
+ const body=pageTitle.replace(suffix,'').trim();
+ const parts=body.split(/\s*\|\s*/);
+ if(parts.length<2)return null;
+ const comparable=(s:string)=>cleanCardTitle(s).replace(/\s*\|\s*/g,' | ').toLowerCase();
+ if(expected){
+  for(let i=1;i<parts.length;i++){
+   const title=parts.slice(0,i).join(' | '),company=parts.slice(i).join(' | ');
+   if(company&&comparable(title)===comparable(expected))return {title:expected,company};
+  }
+  return null;
+ }
+ const company=parts.pop()!,title=parts.join(' | ');
+ return title&&company?{title,company}:null;
+}
 export function selectionEvidence(expected:string,id:string|null,pageTitle:string,detailTitles:string[]){
  const clean=(s:string)=>cleanCardTitle(s).toLowerCase();
  const title=clean(expected);
@@ -70,8 +150,7 @@ export function selectionEvidence(expected:string,id:string|null,pageTitle:strin
  const titles=detailTitles.map(clean).filter(Boolean);
  // Prefer the actual detail pane; never override conflicting evidence with a stale tab.
  if(titles.length)return titles.includes(title);
- const parts=pageTitle.split(/\s*\|\s*/);
- return parts.length>=3&&clean(parts[0])===title;
+ return !!jobTabParts(pageTitle,expected);
 }
 export function detailTitleSnapshot(expected:string){
  const clean=(s:string)=>s.replace(/\s+/g,' ').trim();
@@ -109,4 +188,20 @@ export function cardClickPoint(root:HTMLElement,titles:string[]){
   if(px>=0&&py>=0&&px<root.clientWidth&&py<root.clientHeight)return {x:px,y:py};
  }
  return null;
+}
+
+// Observe the ordinary browser click, not LinkedIn internals. A capture listener
+// records the actual hit before application handlers update the pane. It is
+// removed immediately afterwards. No synthetic events or DOM changes.
+export type CardClickProof={count:number;trusted:boolean;matched:boolean;url:string};
+export function armCardClick(root:HTMLElement,input:{selector:string;index:number;key:string;url:string}){
+ const proof:CardClickProof={count:0,trusted:false,matched:false,url:''};
+ const listener=(event:MouseEvent)=>{
+  proof.count++;proof.trusted=event.isTrusted;proof.url=location.href;
+  const hit=event.target instanceof Element?event.target:null;
+  const key=(root.innerText||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,3).join('\n');
+  proof.matched=!!hit&&root.isConnected&&event.composedPath().includes(root)&&root.contains(hit)&&document.querySelectorAll(input.selector)[input.index]===root&&key===input.key&&location.href===input.url&&hit.closest('a,button,input,select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="menuitem"],[contenteditable="true"]')===root;
+ };
+ document.addEventListener('click',listener,true);
+ return {finish:()=>{document.removeEventListener('click',listener,true);return {...proof};}};
 }

@@ -1,0 +1,514 @@
+[
+  {
+    "query": "Full Stack",
+    "cards": [
+      {
+        "index": 0,
+        "key": "Seleccionado, Senior Full Stack Developer | .NET & Azure\nOCASA Life Sciences\nCABA",
+        "company": "OCASA Life Sciences",
+        "slot": "scroll:8:10",
+        "status": "identified",
+        "id": "4498346769",
+        "reason": "selección visible confirmada"
+      },
+      {
+        "index": 1,
+        "key": "Senior Full Stack / Pro-Code Developer (Empleo verificado)\nFligoo\nCABA",
+        "company": "Fligoo",
+        "slot": "scroll:123:10",
+        "status": "identified",
+        "id": "4498742573",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 2,
+        "key": "Desarrollador/a Semi Senior  (Empleo verificado)\nMailAmericas\nCABA",
+        "company": "MailAmericas",
+        "slot": "scroll:238:10",
+        "status": "identified",
+        "id": "4500806878",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 3,
+        "key": "Desarrollador PHP SSR / SR (Empleo verificado)\nVerifarma\nCABA",
+        "company": "Verifarma",
+        "slot": "scroll:353:10",
+        "status": "identified",
+        "id": "4497972753",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 4,
+        "key": "Principal Software Engineer - FastAPI & Vue - Remote - Latin America (Empleo verificado)\nFullStack\nCABA",
+        "company": "FullStack",
+        "slot": "scroll:468:10",
+        "status": "excluded",
+        "id": null,
+        "reason": "empresa excluida"
+      },
+      {
+        "index": 5,
+        "key": "Tech Lead Java\nNaranja X\nCABA",
+        "company": "Naranja X",
+        "slot": "scroll:583:10",
+        "status": "identified",
+        "id": "4499380326",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 6,
+        "key": "Backend Developer - Facturación\nMendel\nCABA",
+        "company": "Mendel",
+        "slot": "scroll:698:10",
+        "status": "identified",
+        "id": "4499650090",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 7,
+        "key": "Senior Software Engineer (Empleo verificado)\nMercado Libre\nCABA",
+        "company": "Mercado Libre",
+        "slot": "scroll:813:10",
+        "status": "identified",
+        "id": "4497998038",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 8,
+        "key": "Sr Software Engineer Backend (Empleo verificado)\nPedidosYa\nCABA",
+        "company": "PedidosYa",
+        "slot": "scroll:928:10",
+        "status": "identified",
+        "id": "4465566838",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 9,
+        "key": "Senior Software Engineer - Integraciones e IA\nPampa Direct\nCABA",
+        "company": "Pampa Direct",
+        "slot": "scroll:1043:10",
+        "status": "identified",
+        "id": "4497968507",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 10,
+        "key": "AI, Automation & Tech Lead\nWPP Production\nCABA",
+        "company": "WPP Production",
+        "slot": "scroll:1158:10",
+        "status": "identified",
+        "id": "4490515772",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 11,
+        "key": "Forward Deployed Engineer, Generative AI, Google Cloud (Spanish, English) (Empleo verificado)\nGoogle\nCABA",
+        "company": "Google",
+        "slot": "scroll:1273:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 12,
+        "key": "Senior Webflow Developer & UX/UI Designer (Part-time)\nFormulated Automation\nCABA",
+        "company": "Formulated Automation",
+        "slot": "scroll:1388:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "selección no confirmada"
+      },
+      {
+        "index": 13,
+        "key": "Senior Agentic Engineering Consultant (Empleo verificado)\nSoftware Mind Americas\nCABA",
+        "company": "Software Mind Americas",
+        "slot": "scroll:1503:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 14,
+        "key": "Mobile Application Developer (Empleo verificado)\nCapgemini Engineering\nCABA",
+        "company": "Capgemini Engineering",
+        "slot": "scroll:1618:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 15,
+        "key": "SAP Fiori Back-End Developer (Empleo verificado)\nAir Liquide\nCABA",
+        "company": "Air Liquide",
+        "slot": "scroll:1733:10",
+        "status": "identified",
+        "id": "4500473951",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 16,
+        "key": "Oracle Fusion Cloud - Technical Consultant\nTonic3\nCABA",
+        "company": "Tonic3",
+        "slot": "scroll:1848:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 17,
+        "key": "Senior Salesforce Lightning Web Components (LWC) Developer (Empleo verificado)\nCognizant\nCABA",
+        "company": "Cognizant",
+        "slot": "scroll:1963:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 18,
+        "key": "Mid-Level Backend Engineer - Ruby on Rails + PostgreSQL - Remote - Latin America (Empleo verificado)\nFullStack\nCABA",
+        "company": "FullStack",
+        "slot": "scroll:2078:10",
+        "status": "excluded",
+        "id": null,
+        "reason": "empresa excluida"
+      },
+      {
+        "index": 19,
+        "key": "Creative Technologist\nWPP Production\nCABA",
+        "company": "WPP Production",
+        "slot": "scroll:2193:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 20,
+        "key": "Forward Deployed Engineer II, Generative AI, Global Service Delivery (English, Spanish) (Empleo verificado)\nGoogle\nCABA",
+        "company": "Google",
+        "slot": "scroll:2308:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 21,
+        "key": "InfoSec GRC Developer - EY GDS (Empleo verificado)\nEY\nCABA",
+        "company": "EY",
+        "slot": "scroll:2423:10",
+        "status": "excluded",
+        "id": null,
+        "reason": "empresa excluida"
+      },
+      {
+        "index": 22,
+        "key": "Senior Webflow Developer & UX/UI Designer (Part-time)\nFormulated Automation\nCABA",
+        "company": "Formulated Automation",
+        "slot": "scroll:2538:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      }
+    ],
+    "failedIndex": 12,
+    "failure": {
+      "beforeId": "4500473951",
+      "afterId": "4500628999",
+      "pageTitle": "Senior Webflow Developer & UX/UI Designer (Part-time) | Formulated Automation | LinkedIn",
+      "detailTitles": [
+        "Senior Webflow Developer & UX/UI Designer (Part-time)"
+      ],
+      "confirmation": {
+        "confirmed": false,
+        "method": null,
+        "contextValid": true,
+        "titleValid": true,
+        "paneTitleMatches": true,
+        "changed": true,
+        "companyConflict": false,
+        "companyMatches": true,
+        "selectedMatches": false,
+        "noLabelEvidence": false,
+        "staleLabel": true,
+        "staleLabelEvidence": false,
+        "sameSlot": false,
+        "sameOrdinal": false,
+        "uniqueIdentity": false,
+        "selectedCount": 1,
+        "selected": [
+          {
+            "index": 0,
+            "slot": "scroll:8:10",
+            "title": "Senior Full Stack Developer | .NET & Azure",
+            "company": "OCASA Life Sciences"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "query": "Analista",
+    "cards": [
+      {
+        "index": 0,
+        "key": "Seleccionado, Analista de Soporte de Aplicaciones L1 - Nocturno\nConcentrix\nCABA",
+        "company": "Concentrix",
+        "slot": "scroll:8:10",
+        "status": "identified",
+        "id": "4500807655",
+        "reason": "selección visible confirmada"
+      },
+      {
+        "index": 1,
+        "key": "Analista de Operaciones (Empleo verificado)\nDanone\nCABA",
+        "company": "Danone",
+        "slot": "scroll:123:10",
+        "status": "identified",
+        "id": "4491777432",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 2,
+        "key": "IT&D Business Solutions LATAM (Empleo verificado)\nSyngenta\nCABA",
+        "company": "Syngenta",
+        "slot": "scroll:238:10",
+        "status": "identified",
+        "id": "4500601643",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 3,
+        "key": "Senior Data Analyst (Empleo verificado)\nCapgemini\nCABA",
+        "company": "Capgemini",
+        "slot": "scroll:353:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "selección no confirmada"
+      },
+      {
+        "index": 4,
+        "key": "BI Analyst\nASSIST CARD\nCABA",
+        "company": "ASSIST CARD",
+        "slot": "scroll:468:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 5,
+        "key": "Senior Data Analyst\nCapgemini\nCABA",
+        "company": "Capgemini",
+        "slot": "scroll:583:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 6,
+        "key": "Technology Polaris Admin - Specialist (Empleo verificado)\nPwC Argentina\nCABA",
+        "company": "PwC Argentina",
+        "slot": "scroll:698:10",
+        "status": "identified",
+        "id": "4500440898",
+        "reason": "selección confirmada"
+      },
+      {
+        "index": 7,
+        "key": "Analista de Telecomunicaciones\nGDN AR\nCABA",
+        "company": "GDN AR",
+        "slot": "scroll:813:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 8,
+        "key": "Business Sr Analyst (Empleo verificado)\nPedidosYa\nCABA",
+        "company": "PedidosYa",
+        "slot": "scroll:928:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 9,
+        "key": "Business Analyst | SAP Sales & Service (Empleo verificado)\nCognizant\nCABA",
+        "company": "Cognizant",
+        "slot": "scroll:1043:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 10,
+        "key": "Corporate Development Specialist\nAccenture Argentina\nCABA",
+        "company": "Accenture Argentina",
+        "slot": "scroll:1158:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 11,
+        "key": "Analista Jr. de PLA / FT / FP\nJockey Club A.C.\nCABA",
+        "company": "Jockey Club A.C.",
+        "slot": "scroll:1273:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 12,
+        "key": "Analista de documentación\nAdium Argentina\nCABA",
+        "company": "Adium Argentina",
+        "slot": "scroll:1388:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 13,
+        "key": "Command Center Analyst (Empleo verificado)\nCognizant\nCABA",
+        "company": "Cognizant",
+        "slot": "scroll:1503:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 14,
+        "key": "Analista E-commerce\nSTENDY\nCABA",
+        "company": "STENDY",
+        "slot": "scroll:1618:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 15,
+        "key": "Deal Specialist (Empleo verificado)\nAvaya\nCABA",
+        "company": "Avaya",
+        "slot": "scroll:1733:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 16,
+        "key": "Learning Advisor\nAccenture Argentina\nCABA",
+        "company": "Accenture Argentina",
+        "slot": "scroll:1848:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 17,
+        "key": "Senior Business Analyst | CABA - On Site 2 days a week\nSunnyData\nCABA",
+        "company": "SunnyData",
+        "slot": "scroll:1963:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 18,
+        "key": "Decision Analytics Analyst - Market Research (Empleo verificado)\nZS\nCABA",
+        "company": "ZS",
+        "slot": "scroll:2078:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 19,
+        "key": "Customer Care Retention Sr Analyst (Empleo verificado)\nPedidosYa\nCABA",
+        "company": "PedidosYa",
+        "slot": "scroll:2193:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 20,
+        "key": "Facility Manager (Empleo verificado)\nProsegur\nCABA",
+        "company": "Prosegur",
+        "slot": "scroll:2308:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 21,
+        "key": "Compliance Analytics Associate (Empleo verificado)\nBlockchain.com\nCABA",
+        "company": "Blockchain.com",
+        "slot": "scroll:2423:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 22,
+        "key": "PLOH Senior Analyst (Empleo verificado)\nEcolab\nCABA",
+        "company": "Ecolab",
+        "slot": "scroll:2538:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 23,
+        "key": "Reporting and Controlling Senior Analyst (Empleo verificado)\nPrysmian\nCABA",
+        "company": "Prysmian",
+        "slot": "scroll:2653:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      },
+      {
+        "index": 24,
+        "key": "Analista de Inteligencia Competitiva (Empleo verificado)\nCencosud\nCABA",
+        "company": "Cencosud",
+        "slot": "scroll:2768:10",
+        "status": "unresolved",
+        "id": null,
+        "reason": "tarjeta observada sin selección confirmada"
+      }
+    ],
+    "failedIndex": 3,
+    "failure": {
+      "beforeId": "4491777432",
+      "afterId": "4500441220",
+      "pageTitle": "Senior Data Analyst | Capgemini | LinkedIn",
+      "detailTitles": [
+        "Senior Data Analyst"
+      ],
+      "confirmation": {
+        "confirmed": false,
+        "method": null,
+        "contextValid": true,
+        "titleValid": true,
+        "paneTitleMatches": true,
+        "changed": true,
+        "companyConflict": false,
+        "companyMatches": true,
+        "selectedMatches": false,
+        "noLabelEvidence": false,
+        "staleLabel": true,
+        "staleLabelEvidence": false,
+        "sameSlot": false,
+        "sameOrdinal": false,
+        "uniqueIdentity": false,
+        "selectedCount": 1,
+        "selected": [
+          {
+            "index": 0,
+            "slot": "scroll:8:10",
+            "title": "Analista de Soporte de Aplicaciones L1 - Nocturno",
+            "company": "Concentrix"
+          }
+        ]
+      }
+    }
+  }
+]

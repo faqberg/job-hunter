@@ -2,8 +2,9 @@ import {existsSync,readFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {atomicJson} from './atomic-json.ts';
 import {prefilter} from './filter.ts';
+import {localExclusion,assessmentPriority} from './assessment-router.ts';
 import {normalize,type Job} from './model.ts';
-import {type Assessment} from './ai.ts';
+import {OfferAssessmentError,type Assessment} from './ai.ts';
 import {recommendation,type RecommendationCategory} from './recommendation.ts';
 import {errorText} from './util.ts';
 // Different IDs are kept even when titles/company match. Exact canonical URLs can deduplicate.
@@ -35,15 +36,15 @@ export async function processOffers(incoming:Job[],old:Job[],c:any,opts:{assess:
  const all=mergePending(old,incoming);const pending=new Map<string,Job>();
  const ranked:{j:Job;e:Gate;a:Assessment;category:RecommendationCategory}[]=[];const results:any[]=[];const reasons:Record<string,number>={};
  const count=(r:string)=>{reasons[r]=(reasons[r]||0)+1;};
- const report={at:new Date(now()).toISOString(),collected:incoming.length,previousPending:old.length,unique:all.length,filters:reasons,evaluated:0,recommended:0,compatible:0,exploratory:0,sent:0,pending:0,complete:false,error:null as string|null,results};
+ const report={at:new Date(now()).toISOString(),collected:incoming.length,previousPending:old.length,unique:all.length,filters:reasons,evaluated:0,recommended:0,compatible:0,exploratory:0,sent:0,pending:0,complete:false,error:null as string|null,failedOffers:[] as {id:string;title:string;company:string;error:string}[],results};
  const save=()=>{report.pending=pending.size;opts.save([...pending.values()]);opts.report?.(report);};
  const record=(j:Job,reason:string,a?:Assessment,category?:RecommendationCategory)=>{results.push({id:j.id,source:j.source,title:j.title,company:j.company,url:j.url,location:j.location,publishedAt:j.publishedAt,recentSearchAt:j.recentSearchAt,reason,...(a?{...a,category}:{})});};
- for(const j of all){const e=prefilter(j,c,now());const reason=!e.accepted?e.reason:opts.seen(j)&&!opts.evaluateSeen?'ya notificada':null;if(reason){count(reason);record(j,reason);}else{count('pendiente de evaluación IA');pending.set(identity(j),j);}}
- // Old pending first, then incoming; no sorting by title/skills before IA.
+ for(const j of all){const e=prefilter(j,c,now());const reason=!e.accepted?e.reason:opts.seen(j)&&!opts.evaluateSeen?'ya notificada':localExclusion(j,c);if(reason){count(reason);record(j,reason);}else{count('pendiente de evaluación IA');pending.set(identity(j),j);}}
+ // Stable priority: relevant titles first, then existing queue order for ties. No score or rejection based on priority.
  save();
- for(const j of [...pending.values()]){
+ for(const j of [...pending.values()].sort((a,b)=>assessmentPriority(b)-assessmentPriority(a))){
   const e=prefilter(j,c,now());if(!e.accepted){record(j,e.reason);pending.delete(identity(j));save();continue;}
-  let a:Assessment;try{a=await opts.assess(j);}catch(err){report.error=errorText(err);log(`[Groq] evaluación pausada; ofertas conservadas: ${report.error}`);break;}
+  let a:Assessment;try{a=await opts.assess(j);}catch(err){if(err instanceof OfferAssessmentError){const error=errorText(err);report.failedOffers.push({id:j.id,title:j.title,company:j.company,error});record(j,"pendiente por JSON inválido");log(`[Groq] Oferta conservada; continúa el lote: ${error}`);save();continue;}report.error=errorText(err);log(`[Groq] evaluación pausada; ofertas conservadas: ${report.error}`);break;}
   report.evaluated++;
   const category=recommendation(a,j,c);
   const reason=!a.spanish?'idioma rechazado por Groq':a.eligible!==true?'elegibilidad rechazada por Groq':category==='none'?'compatibilidad insuficiente según Groq':null;
@@ -58,5 +59,5 @@ export async function processOffers(incoming:Job[],old:Job[],c:any,opts:{assess:
   report.sent++;pending.delete(identity(j));save();
  }
  for(const j of pending.values())if(!results.some(r=>r.source===j.source&&r.id===j.id))record(j,"pendiente sin evaluar");
- report.complete=report.error===null;save();return report;
+ report.complete=report.error===null&&report.failedOffers.length===0;save();return report;
 }

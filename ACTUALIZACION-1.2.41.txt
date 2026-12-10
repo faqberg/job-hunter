@@ -1,0 +1,27 @@
+JOBHUNTER AI 1.2.41 — identificación verificable por clic
+
+INSTALACIÓN
+Cerrar la ejecución anterior. Extraer el ZIP en la raíz de jobhunter-ai (donde está package.json), reemplazando los archivos incluidos. No borrar .env, data, sesión de LinkedIn ni config. No se modifican dependencias.
+
+PRUEBA RECOMENDADA
+npm run linkedin:identify
+Este comando recorre LinkedIn y extrae detalles sin usar Groq ni Telegram. Al finalizar, conservar data/linkedin-coverage.json y data/linkedin-audit.json. Si hay bloqueo real de LinkedIn, respetar la pausa; no reiniciar para eludirla.
+
+VALIDACIÓN LOCAL OPCIONAL
+npm test
+npm run test:browser
+La segunda prueba requiere Playwright y Chromium instalados (npx playwright install chromium si falta). Usa un documento local, no LinkedIn ni credenciales. No utiliza Groq ni Telegram.
+
+CAMBIOS
+- Se separa la selección amplia en linkedin-selection.ts. Se verifica el clic físico sobre la tarjeta concreta con un listener temporal de captura: evento de confianza, elemento, índice, texto y URL antes del clic. No se ejecutan clics sintéticos ni se accede a datos privados de LinkedIn.
+- Se confirma ID cambiado, título del panel, empresa de la pestaña, contexto de búsqueda y dos lecturas consecutivas coherentes. Se admite etiqueta de selección congelada incluso para títulos y empresas duplicados, con orden estable de las ocurrencias. No se acepta una etiqueta contradictoria nueva como prueba.
+- Si la selección no puede atribuirse, pero el panel y listado siguen coherentes, se difiere la tarjeta y se intenta una vez al final del recorrido. No se cuenta como identificada sin evidencia. Se conserva la detención ante contexto perdido, clic no verificado, acceso restringido o estado incoherente.
+- Un ID repetido por clic en dos ocurrencias no cuenta automáticamente como dos identificaciones. Las referencias explícitas a un mismo ID siguen permitiendo deduplicación. Se conserva el control de cobertura por ocurrencia.
+- Los detalles de tarjetas ambiguas se reabren en la fase de detalles si no hay caché válida. Se verifica título/empresa antes de reutilizar caché o guardar el detalle.
+- Se mantienen filtros, búsquedas, sesión, límites de acceso, presupuesto Groq y configuración de Telegram.
+
+PRUEBAS EJECUTADAS
+235/235 tests de Node aprobados (8 nuevos). Integración Chromium local con las 48 ocurrencias del informe del 10/12/2026: Full Stack 20 identificadas + 3 excluidas; Analista 25 identificadas. Se simuló un clic sin respuesta en cada página y se recuperó al final. Se comprobó el ID de cada ocurrencia, 0 descartes durante extracción, panel derecho sin desplazamiento y rechazo de eventos sintéticos/controles de descarte. Los IDs desconocidos en el informe son sintéticos; no son ofertas nuevas obtenidas de LinkedIn.
+
+LÍMITE DE VALIDACIÓN
+No se probó contra LinkedIn en vivo ni con la sesión del usuario. No se garantiza cobertura del 100% ante cambios de interfaz, datos incompletos o restricciones de acceso. La primera ejecución real debe verificar el informe completo. No se modificó la evaluación de Groq ni se enviaron mensajes.

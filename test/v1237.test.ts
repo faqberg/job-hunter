@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {confirmationEvidence} from '../src/sources/linkedin-identification.ts';
+import type {CardCandidate} from '../src/sources/linkedin-cards.ts';
+const prior:CardCandidate={index:0,slot:'scroll:8:10',key:'Seleccionado, Tech Lead - Real Time Payments\nTech Lead - Real Time Payments\nPomelo',company:'Pomelo'};
+const card:CardCandidate={index:1,slot:'scroll:103:10',key:'Arquitecto de software (Empleo verificado)\nArquitecto de software\nVORTEX',company:'VORTEX'};
+const unselected={...prior,key:prior.key.replace('Seleccionado, ','')};
+const selected={...card,slot:'scroll:105:11',key:'Seleccionado, Arquitecto de software (empleo verificado)\nVORTEX\nBuenos Aires'};
+const input={card,before:[prior,card],after:[unselected,selected],priorId:'4499313596',id:'4498306539',pageTitle:'Arquitecto de software | VORTEX | LinkedIn',detailTitles:['Arquitecto de software'],contextValid:true};
+test('real report example: title and company agree despite changed card geometry and text lines',()=>{const r=confirmationEvidence(input);assert.equal(r.sameSlot,false);assert.equal(r.sameOrdinal,true);assert.equal(r.confirmed,true);});
+test('unique title and employer can survive list virtualization and changed index',()=>assert.equal(confirmationEvidence({...input,after:[{...selected,index:0}]}).confirmed,true));
+test('selected label absent: changed ID and exact title and company required',()=>{const after=[unselected,{...selected,key:card.key}];assert.equal(confirmationEvidence({...input,after}).confirmed,true);assert.equal(confirmationEvidence({...input,after,pageTitle:'Empleos | LinkedIn'}).confirmed,false);assert.equal(confirmationEvidence({...input,after,id:input.priorId}).confirmed,false);});
+test('contradictory company, title or search context must fail',()=>{for(const x of [{pageTitle:'Arquitecto de software | Otra empresa | LinkedIn'},{detailTitles:['Otra oferta']},{contextValid:false},{id:null}])assert.equal(confirmationEvidence({...input,...x}).confirmed,false);});
+test('duplicate titles at same employer require actual clicked position',()=>{const twin={...card,index:2,slot:'scroll:200:10'};const before=[prior,card,twin];assert.equal(confirmationEvidence({...input,before,after:[unselected,selected,twin]}).confirmed,true);assert.equal(confirmationEvidence({...input,before,after:[unselected,card,{...twin,key:selected.key}]}).confirmed,false);assert.equal(confirmationEvidence({...input,before,after:[unselected,card,twin]}).confirmed,false);});
+test('two selected labels cannot establish identity',()=>assert.equal(confirmationEvidence({...input,after:[prior,selected]}).confirmed,false));

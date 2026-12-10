@@ -1,0 +1,13 @@
+import {join} from 'node:path';
+import {config,env} from './config.ts';
+import {loadLocalJobs} from './replay-local.ts';
+import {prefilter} from './filter.ts';
+import {localExclusion,assessmentPriority} from './assessment-router.ts';
+import {payload,optimizedPayload,MAX_OUTPUT,DAILY_BUDGET} from './ai.ts';
+import {atomicJson} from './atomic-json.ts';
+const dir=env.DATA_DIR||'./data',c=config(),loaded=loadLocalJobs(dir),now=Date.now();
+const rows=loaded.jobs.map(j=>{const gate=prefilter(j,c,now);const reason=gate.accepted?localExclusion(j,c):gate.reason;const bytes=(v:unknown)=>Buffer.byteLength(JSON.stringify(v));const oldBytes=gate.accepted?bytes(payload(j,c)):0;const newBytes=gate.accepted&&!reason?bytes(optimizedPayload(j,c)):0;return {id:j.id,title:j.title,company:j.company,url:j.url,reason,priority:assessmentPriority(j),oldBytes,newBytes};}).sort((a,b)=>b.priority-a.priority);
+const before=rows.reduce((n,r)=>n+r.oldBytes,0),after=rows.reduce((n,r)=>n+r.newBytes,0),candidates=rows.filter(r=>!r.reason).length;
+const reserve=rows.reduce((n,r)=>n+(r.newBytes?Math.ceil(r.newBytes/1.5)+MAX_OUTPUT+300:0),0);
+const report={at:new Date(now).toISOString(),total:rows.length,fresh:loaded.fresh,candidates,localExcluded:rows.filter(r=>r.reason?.includes('filtro local')).length,beforeBytes:before,afterBytes:after,byteSavings:before?1-after/before:0,firstPassReservations:reserve,dailyBudget:DAILY_BUDGET,rows};
+atomicJson(join(dir,'groq-plan.json'),report,{pretty:true});console.log('[Plan local] Sin llamadas a Groq, LinkedIn o Telegram.');console.log(JSON.stringify({...report,rows:undefined},null,2));console.log('Estimación de reservas para primeras llamadas, no tokens reales; no contempla caché, reintentos ni liberación de presupuesto. Detalle: data/groq-plan.json');
