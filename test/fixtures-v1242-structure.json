@@ -1,0 +1,20 @@
+{
+  "source": "linkedin-coverage(20261211-124021).json",
+  "note": "Observed tag/class/count only; DOM and job content in browser test are synthetic.",
+  "pages": [
+    {
+      "page": 1,
+      "expected": 25,
+      "repeatedClass": "aoxjyy",
+      "repeatedCount": 22,
+      "oldRecognized": 0
+    },
+    {
+      "page": 2,
+      "expected": 14,
+      "repeatedClass": "aoxjyy",
+      "repeatedCount": 14,
+      "oldRecognized": 0
+    }
+  ]
+}

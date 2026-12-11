@@ -1,6 +1,6 @@
 {
   "name": "jobhunter-ai",
-  "version": "1.2.41",
+  "version": "1.2.44",
   "private": true,
   "type": "module",
   "engines": {
@@ -26,7 +26,7 @@
     "pending:resume": "npm start -- --once --pending-only",
     "groq:plan": "node --disable-warning=ExperimentalWarning --experimental-strip-types src/groq-plan.ts",
     "linkedin:identify": "npm start -- --linkedin-identify",
-    "test:browser": "node --disable-warning=ExperimentalWarning --experimental-strip-types test/browser-v1241.ts"
+    "test:browser": "node --disable-warning=ExperimentalWarning --experimental-strip-types test/browser-v1241.ts && node --disable-warning=ExperimentalWarning --experimental-strip-types test/browser-v1242.ts && node --disable-warning=ExperimentalWarning --experimental-strip-types test/browser-v1243.ts && node --disable-warning=ExperimentalWarning --experimental-strip-types test/browser-v1244.ts"
   },
   "dependencies": {
     "playwright": "^1.58.0"

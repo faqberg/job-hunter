@@ -1,0 +1,776 @@
+{
+  "source": "linkedin-coverage(20261211-133248).json",
+  "pages": [
+    {
+      "query": "Business Analyst",
+      "page": 2,
+      "expected": 25,
+      "rows": [
+        {
+          "sample": [
+            "Seleccionado, Founding Forward Deployed Engineer (AI-Native)",
+            "Founding Forward Deployed Engineer (AI-Native)",
+            "easypeasyfluent",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Professional Services Associate (Buenos Aires)",
+            "Professional Services Associate (Buenos Aires)",
+            "Abacum",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "ADMINISTRATIVO MERCADO LIBRE",
+            "ADMINISTRATIVO MERCADO LIBRE",
+            "Empresa en Moron",
+            "Buenos Aires (Presencial)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista SGI",
+            "Analista SGI",
+            "Importante Empresa de Servicios",
+            "Vicente López (Híbrido)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Online Marketing Sr Analyst (Empleo verificado)",
+            "Online Marketing Sr Analyst",
+            "PedidosYa",
+            "Buenos Aires (Híbrido)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Test Consultant (Empleo verificado)",
+            "Test Consultant",
+            "Kainos",
+            "Buenos Aires"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Deal Specialist (Empleo verificado)",
+            "Deal Specialist",
+            "Avaya",
+            "Buenos Aires"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior Consultant, GRC Advisory",
+            "Coalfire",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 18 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista de Preparado",
+            "Cencosud",
+            "Avellaneda",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 0
+        },
+        {
+          "sample": [
+            "Cyber Risk Advisory Senior Consultant",
+            "Coalfire",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 18 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Paid Media Ssr/Sr. Analyst",
+            "Accenture Argentina",
+            "Buenos Aires (Híbrido)",
+            "Publicado hace 7 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Consultor SR de Gestión del Cambio",
+            "AUREA HR CONSULTING",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "SSR Controlling Analyst - SBS AMERICAS",
+            "Louis Dreyfus Company",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "E-Billing Operations Analyst",
+            "Accenture Argentina",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista Ecommerce- Permanente",
+            "ManpowerGroup Argentina",
+            "Vicente López (Presencial)",
+            "Publicado hace 11 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Forward Deployed Engineer (Client-Facing) | LATAM, Remote (US time zones)",
+            "Workwize",
+            "Buenos Aires (En remoto)",
+            "Publicado hace 2 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "D365 CRM / Power Platform Developer",
+            "Cognizant",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 8 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista de Precios y Planeamiento Comercial",
+            "Brink’s Inc",
+            "Buenos Aires y alrededores",
+            "Publicado hace 13 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Consultor/a SAP FI Senior (con experiencia en AFC o FCC)",
+            "C&S Informática",
+            "Comuna 1 (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Project Manager SSR - Talent Pool",
+            "Seeds",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 21 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior Project Manager - Global Delivery Hub – Engagement & Delivery Americas",
+            "SAP",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 7 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Consultor SAP MM con inglés",
+            "Experis Argentina",
+            "Buenos Aires y alrededores (Presencial)",
+            "Visto"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista Senior de Planificación Financiera para Créditos",
+            "Mercado Libre",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 2 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Cultural Hacking Associate, Sr-AR",
+            "Globant",
+            "Buenos Aires y alrededores (Presencial)",
+            "1 antiguo empleado trabaja aquí"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Finance Business Process Consultant | Fluent English | Remote | European Business Hours | Argentina",
+            "Sapindex",
+            "Buenos Aires (En remoto)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        }
+      ]
+    },
+    {
+      "query": "Transformación Digital",
+      "page": 1,
+      "expected": 25,
+      "rows": [
+        {
+          "sample": [
+            "Seleccionado, AI Deployment Strategist",
+            "AI Deployment Strategist",
+            "Archytas",
+            "Buenos Aires y alrededores (Híbrido)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Líder Técnico de Soluciones  (Empleo verificado)",
+            "Líder Técnico de Soluciones",
+            "Novatium - Consulting & Outsourcing",
+            "Buenos Aires y alrededores (Híbrido)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Product Analyst – Integraciones",
+            "Product Analyst – Integraciones",
+            "Mendel",
+            "Buenos Aires (Híbrido)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Software Technical Leader  (Empleo verificado)",
+            "Software Technical Leader",
+            "Mercado Libre",
+            "Buenos Aires y alrededores (Híbrido)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Consultor/a Funcional ERP",
+            "Consultor/a Funcional ERP",
+            "Mandu HR",
+            "Villa Celina (Híbrido)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Project Manager – Implementaciones ERP",
+            "Project Manager – Implementaciones ERP",
+            "Mandu HR",
+            "Buenos Aires (Híbrido)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Founding Product Builder (AI-Native)",
+            "Founding Product Builder (AI-Native)",
+            "easypeasyfluent",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Founding Operations Builder (AI-Native)",
+            "Founding Operations Builder (AI-Native)",
+            "easypeasyfluent",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior Applied AI Engineer",
+            "Parser",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista Funcional ERP - Villa Devoto, CABA",
+            "ManpowerGroup Argentina",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Evaluando solicitudes de forma activa"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Digital Project Manager",
+            "WPP Production",
+            "Buenos Aires (Híbrido)",
+            "Publicado hace 22 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Tech Risk and Controls Lead",
+            "JPMorganChase",
+            "Buenos Aires y alrededores (Presencial)",
+            "Publicado hace 3 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior Data Engineer I",
+            "Rappi",
+            "Buenos Aires y alrededores",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Digital Lead (SEO, GEO, Discoverability)",
+            "VML",
+            "Buenos Aires (Híbrido)",
+            "Publicado hace 15 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Data Engineer Senior",
+            "VML",
+            "Buenos Aires (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Project Manager / Scrum Master",
+            "Cognizant",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Project Manager - Senior - EY GDS",
+            "EY",
+            "Buenos Aires",
+            "Publicado hace 19 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Cultural Hacking Associate, Sr-AR",
+            "Globant",
+            "Buenos Aires y alrededores (Presencial)",
+            "1 antiguo empleado trabaja aquí"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Solutions Sales Specialist",
+            "Noventiq Latinoamerica",
+            "Buenos Aires",
+            "Publicado hace 2 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Data Solutions - Experienced Associate",
+            "PwC Argentina",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior Project Manager - Global Delivery Hub – Engagement & Delivery Americas",
+            "SAP",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Publicado hace 8 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Project Manager - Senior - EY Global Delivery Services",
+            "EY",
+            "Buenos Aires",
+            "Publicado hace 22 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "D365 CRM / Power Platform Developer",
+            "Cognizant",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Forward Deployed Engineer (Client-Facing) | LATAM, Remote (US time zones)",
+            "Workwize",
+            "Buenos Aires (En remoto)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Strategy & Consulting | Management Consulting Manager - Energy (Oil & Gas)",
+            "Accenture Argentina",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        }
+      ]
+    },
+    {
+      "query": "Transformación Digital",
+      "page": 2,
+      "expected": 25,
+      "rows": [
+        {
+          "sample": [
+            "Seleccionado, Growth & Strategy Leader | AI & Automation",
+            "Growth & Strategy Leader | AI & Automation",
+            "easypeasyfluent",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Founding Forward Deployed Engineer (AI-Native)",
+            "Founding Forward Deployed Engineer (AI-Native)",
+            "easypeasyfluent",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "D365 CRM / Power Platform Developer (Empleo verificado)",
+            "D365 CRM / Power Platform Developer",
+            "Cognizant",
+            "Buenos Aires y alrededores (Híbrido)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Consultor/a SAP FI Senior (con experiencia en AFC o FCC)",
+            "Consultor/a SAP FI Senior (con experiencia en AFC o FCC)",
+            "C&S Informática",
+            "Comuna 1 (Híbrido)"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Gerente financiero y administrativo",
+            "Gerente financiero y administrativo",
+            "MULTINACIONAL CONFIDENCIAL",
+            "Buenos Aires y alrededores (Presencial)"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Workday AMS Talent & Learning Consultant (Empleo verificado)",
+            "Workday AMS Talent & Learning Consultant",
+            "Kainos",
+            "Buenos Aires"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Deals Delivering Deals Value Senior Associate (Empleo verificado)",
+            "Deals Delivering Deals Value Senior Associate",
+            "PwC Argentina",
+            "Buenos Aires"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Business Analyst",
+            "Chevron",
+            "Buenos Aires (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Informatics Technical Specialist I (ITS)",
+            "Abbott",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Líder de Gestión del Cambio",
+            "AUREA HR CONSULTING",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "COO",
+            "Pomelo",
+            "Buenos Aires (Híbrido)",
+            "Publicado hace 6 horas"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Digital Experience Engineer",
+            "ExxonMobil",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Founding Builder (Technical) - Buenos Aires",
+            "easypeasyfluent",
+            "Buenos Aires y alrededores (Presencial)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "AI Engineer - Agentes & LLMs",
+            "Acciona IT",
+            "Martínez (Híbrido)",
+            "Visto"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Gen AI Engineer",
+            "GlobalLogic",
+            "Buenos Aires y alrededores",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Software Engineer",
+            "Chevron",
+            "Buenos Aires (Híbrido)",
+            "Publicado hace 36 minutos"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Data Engineer – Data & AI",
+            "Mendel",
+            "Buenos Aires (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Product Solutions Engineer, Measurement (English, Spanish)",
+            "Google",
+            "Buenos Aires (Presencial)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Pasante de Data Analytics",
+            "Carrefour Argentina",
+            "Martínez (Híbrido)",
+            "Visto"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Consultor SR de Gestión del Cambio",
+            "AUREA HR CONSULTING",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 1,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior AI Engineer – AI Agent & MCP Access",
+            "Software Mind Americas",
+            "Buenos Aires",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Data Engineer",
+            "MetLife Argentina",
+            "Buenos Aires (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Senior Full-Stack Engineer",
+            "Solvd, Inc.",
+            "Buenos Aires y alrededores (En remoto)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Desarrollador PHP Sr",
+            "Provincia NET",
+            "Comuna 1 (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        },
+        {
+          "sample": [
+            "Analista de Experiencia Marketplace - Customer Experience",
+            "Mercado Libre",
+            "Buenos Aires y alrededores (Híbrido)",
+            "Visto"
+          ],
+          "strong": 0,
+          "any": 1
+        }
+      ]
+    }
+  ]
+}

@@ -65,13 +65,13 @@ export function discoverCardSelector(known:string){
  if(valid.length===1)return {...valid[0],mode:'structural',reason:'familia de tarjetas alineadas con evidencia de empleo'};
  return {selector:known,mode:'unrecognized',count:0,reason:valid.length?'familias estructurales ambiguas':'sin evidencia estructural suficiente'};
 }
-export type CardCandidate={index:number;key:string;company?:string;companySource?:'explicit'|'line';jobRefs?:string[];slot?:string;inView?:boolean};
+export type CardCandidate={index:number;key:string;company?:string;companySource?:'explicit'|'line';jobRefs?:string[];slot?:string;inView?:boolean;selected?:boolean};
 // Accessibility labels decorate titles, but are not part of the actual job title.
 export function cleanCardTitle(value:string){
  return value.normalize('NFKC').replace(/^\s*(?:seleccionad[oa]|selected)\s*,\s*/i,'').replace(/\s*\((?:empleo verificado|verified job)\)\s*$/i,'').replace(/\s+/g,' ').trim();
 }
 export function cardIdentity(card:CardCandidate){const [title,...rest]=card.key.split('\n');return [cleanCardTitle(title),...rest.map(s=>s.trim())].join('\n');}
-export function isSelectedCard(card:CardCandidate){return /^\s*(?:seleccionad[oa]|selected)\s*,/i.test(card.key.split('\n')[0]);}
+export function isSelectedCard(card:CardCandidate){return card.selected===true||/^\s*(?:seleccionad[oa]|selected)\s*,/i.test(card.key.split('\n')[0]);}
 export function cardSnapshot(selector:string):CardCandidate[]{
  const all=Array.from(document.querySelectorAll<HTMLElement>(selector));
  return all.flatMap((el,index)=>{
@@ -97,7 +97,8 @@ export function cardSnapshot(selector:string):CardCandidate[]{
   const bounds=scrollParent?.getBoundingClientRect();
   const slot=bounds?`scroll:${Math.round(r.top-bounds.top+scrollParent!.scrollTop)}:${Math.round(r.left-bounds.left)}`:`document:${Math.round(r.top+window.scrollY)}:${Math.round(r.left+window.scrollX)}`;
   const inView=r.bottom>Math.max(0,bounds?.top??0)+8&&r.top<Math.min(innerHeight,bounds?.bottom??innerHeight)-8;
-  return [{index,key:lines.slice(0,3).join('\n'),company,companySource,jobRefs,slot,inView}];
+  const selected=el.getAttribute('aria-selected')==='true'||['true','page'].includes(el.getAttribute('aria-current')||'')||!!el.querySelector('[aria-selected="true"],[aria-current="true"],[aria-current="page"]');
+  return [{index,key:lines.slice(0,3).join('\n'),company,companySource,jobRefs,slot,inView,selected}];
  });
 }
 export function uniqueCardCandidates(rows:CardCandidate[]){
@@ -170,7 +171,7 @@ export function detailTitleSnapshot(expected:string){
 // Reject nested action controls (dismiss, apply, save, external links, etc.).
 export function cardClickPoint(root:HTMLElement,titles:string[]){
  const r=root.getBoundingClientRect();
- if(root.tagName!=='DIV'||root.getAttribute('role')!=='button'||!root.hasAttribute('tabindex')||r.width<160||r.height<38||r.left>=innerWidth*.55||r.right>innerWidth*.75)return null;
+ if(root.matches('a,button,input,select,textarea,summary,[role="link"],[role="checkbox"],[role="menuitem"],[role="switch"]')||!root.matches('li,article,[role="listitem"],[role="option"],div[role="button"],div[tabindex],[data-job-id],[data-occludable-job-id],[data-job-urn]')||r.width<160||r.height<38||r.left>=innerWidth*.55||r.right>innerWidth*.75)return null;
  const clean=(s:string)=>s.replace(/\s+/g,' ').trim();
  const wanted=new Set(titles.map(clean));
  const candidateRects=Array.from(root.querySelectorAll<HTMLElement>('span,p,div,strong')).filter(el=>wanted.has(clean(el.innerText||''))).map(el=>el.getBoundingClientRect()).filter(b=>b.width>0&&b.height>0).sort((a,b)=>a.width*a.height-b.width*b.height);
@@ -183,7 +184,14 @@ export function cardClickPoint(root:HTMLElement,titles:string[]){
   if(x<=r.left||x>=r.right||y<=r.top||y>=r.bottom||x<0||y<0||x>=innerWidth||y>=innerHeight)continue;
   const hit=document.elementFromPoint(x,y);
   if(!hit||!root.contains(hit))continue;
-  if(hit.closest('a,button,input,select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="menuitem"],[contenteditable="true"]')!==root)continue;
+  const nearest=hit.closest('a,button,input,select,textarea,summary,[role="button"],[role="link"],[role="checkbox"],[role="menuitem"],[role="switch"],[contenteditable="true"],[tabindex]');
+  const action=nearest&&!root.contains(nearest)&&nearest.matches('[tabindex]:not([role]):not(a):not(button):not(input):not(select):not(textarea):not(summary):not([contenteditable="true"])')?null:nearest;
+  if(action!==root){
+   // Plain list rows can be selectable without role=button. Only their
+   // non-action interior, or a single full-size primary DIV button, is safe.
+   if(!action){if(root.matches('div[role="button"]'))continue;}
+   else {const b=action.getBoundingClientRect();if(!root.contains(action)||!action.matches('div[role="button"],div[tabindex]')||b.width<r.width*.75||b.height<r.height*.6||!wanted.has(clean((action as HTMLElement).innerText.split(/\n+/).map(s=>s.trim()).filter(Boolean)[0]||''))||/descartar|ocultar|dismiss|hide|guardar|save|apply|solicitar/i.test(action.getAttribute('aria-label')||''))continue;}
+  }
   const px=x-r.left-root.clientLeft,py=y-r.top-root.clientTop;
   if(px>=0&&py>=0&&px<root.clientWidth&&py<root.clientHeight)return {x:px,y:py};
  }
@@ -200,7 +208,12 @@ export function armCardClick(root:HTMLElement,input:{selector:string;index:numbe
   proof.count++;proof.trusted=event.isTrusted;proof.url=location.href;
   const hit=event.target instanceof Element?event.target:null;
   const key=(root.innerText||'').split(/\n+/).map(s=>s.trim()).filter(Boolean).slice(0,3).join('\n');
-  proof.matched=!!hit&&root.isConnected&&event.composedPath().includes(root)&&root.contains(hit)&&document.querySelectorAll(input.selector)[input.index]===root&&key===input.key&&location.href===input.url&&hit.closest('a,button,input,select,textarea,[role="button"],[role="link"],[role="checkbox"],[role="menuitem"],[contenteditable="true"]')===root;
+  const nearest=hit?.closest('a,button,input,select,textarea,summary,[role="button"],[role="link"],[role="checkbox"],[role="menuitem"],[role="switch"],[contenteditable="true"],[tabindex]');
+  const action=nearest&&!root.contains(nearest)&&nearest.matches('[tabindex]:not([role]):not(a):not(button):not(input):not(select):not(textarea):not(summary):not([contenteditable="true"])')?null:nearest;
+  const r=root.getBoundingClientRect(),b=action?.getBoundingClientRect();
+  const first=(el:HTMLElement)=>(el.innerText||'').split(/\n+/).map(s=>s.trim()).filter(Boolean)[0]?.replace(/\s+/g,' ').trim();
+  const safeHit=action===root||!action&&!root.matches('div[role="button"]')||!!action&&!!b&&root.contains(action)&&action.matches('div[role="button"],div[tabindex]')&&b.width>=r.width*.75&&b.height>=r.height*.6&&first(action as HTMLElement)===first(root)&&!/descartar|ocultar|dismiss|hide|guardar|save|apply|solicitar/i.test(action.getAttribute('aria-label')||'');
+  proof.matched=!!hit&&root.isConnected&&event.composedPath().includes(root)&&root.contains(hit)&&document.querySelectorAll(input.selector)[input.index]===root&&key===input.key&&location.href===input.url&&safeHit;
  };
  document.addEventListener('click',listener,true);
  return {finish:()=>{document.removeEventListener('click',listener,true);return {...proof};}};

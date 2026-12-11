@@ -1,0 +1,232 @@
+{
+  "source": "linkedin-coverage(20261211-125402).json",
+  "query": "Analista de Sistemas",
+  "expected": 25,
+  "rows": [
+    {
+      "sample": [
+        "Seleccionado, Product Analyst – Integraciones",
+        "Product Analyst – Integraciones",
+        "Mendel",
+        "Buenos Aires (Híbrido)"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Consultor/a Funcional ERP",
+        "Consultor/a Funcional ERP",
+        "Mandu HR",
+        "Villa Celina (Híbrido)"
+      ],
+      "strong": false
+    },
+    {
+      "sample": [
+        "Informatics Technical Specialist I (ITS) (Empleo verificado)",
+        "Informatics Technical Specialist I (ITS)",
+        "Abbott",
+        "Buenos Aires"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Analista Funcional ERP - Villa Devoto, CABA (Empleo verificado)",
+        "Analista Funcional ERP - Villa Devoto, CABA",
+        "ManpowerGroup Argentina",
+        "Buenos Aires y alrededores (Híbrido)"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Consultor SAP MM con inglés",
+        "Consultor SAP MM con inglés",
+        "Experis Argentina",
+        "Buenos Aires y alrededores (Presencial)"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "SAP OPS/MM Senior Consultant TechOps (Application Management) - EY GDS (Empleo verificado)",
+        "SAP OPS/MM Senior Consultant TechOps (Application Management) - EY GDS",
+        "EY",
+        "Buenos Aires"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Treasury Investment Accounting Senior- EY Global Delivery Services Argentina (Empleo verificado)",
+        "Treasury Investment Accounting Senior- EY Global Delivery Services Argentina",
+        "EY",
+        "Buenos Aires"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Líder Técnico de Soluciones",
+        "Novatium - Consulting & Outsourcing",
+        "Buenos Aires y alrededores (Híbrido)",
+        "Publicado hace 16 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "AI Deployment Strategist",
+        "Archytas",
+        "Buenos Aires y alrededores (Híbrido)",
+        "Visto"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Business Analyst",
+        "Chevron",
+        "Buenos Aires (Híbrido)",
+        "Publicado hace 6 minutos"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Analista SGI",
+        "Importante Empresa de Servicios",
+        "Vicente López (Híbrido)",
+        "Publicado hace 1 hora"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Analista de Soporte de Aplicaciones L1/L2 - Nocturno",
+        "Concentrix",
+        "Buenos Aires y alrededores",
+        "Publicado hace 12 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Software Engineer",
+        "Chevron",
+        "Buenos Aires (Híbrido)",
+        "Publicado hace 6 minutos"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Founding Product Builder (AI-Native)",
+        "easypeasyfluent",
+        "Buenos Aires y alrededores (Presencial)",
+        "Publicado hace 5 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Gen AI Engineer",
+        "GlobalLogic",
+        "Buenos Aires y alrededores",
+        "Publicado hace 18 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Project Manager – Implementaciones ERP",
+        "Mandu HR",
+        "Buenos Aires (Híbrido)",
+        "Publicado hace 12 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "SIEM & SOAR Engineer",
+        "INSSIDE Ciberseguridad",
+        "Buenos Aires (En remoto)",
+        "Publicado hace 14 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Product Solutions Engineer, Measurement (English, Spanish)",
+        "Google",
+        "Buenos Aires (Presencial)",
+        "Publicado hace 21 minutos"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Digital Experience Engineer",
+        "ExxonMobil",
+        "Buenos Aires",
+        "Visto"
+      ],
+      "strong": false
+    },
+    {
+      "sample": [
+        "Technical Operations Engineer",
+        "Profound",
+        "Buenos Aires",
+        "Publicado hace 14 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Founding Operations Builder (AI-Native)",
+        "easypeasyfluent",
+        "Buenos Aires y alrededores (Presencial)",
+        "Publicado hace 5 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Analista de Experiencia Marketplace - Customer Experience",
+        "Mercado Libre",
+        "Buenos Aires y alrededores (Híbrido)",
+        "Publicado hace 21 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Tech Risk and Controls Lead",
+        "JPMorganChase",
+        "Buenos Aires y alrededores (Presencial)",
+        "Publicado hace 3 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Administrador/a de Seguridad (IAM) Senior",
+        "SONDA",
+        "Buenos Aires y alrededores (Híbrido)",
+        "Publicado hace 17 horas"
+      ],
+      "strong": true
+    },
+    {
+      "sample": [
+        "Staff IT Operation Engineer",
+        "Lenovo",
+        "Buenos Aires",
+        "Publicado hace 18 horas"
+      ],
+      "strong": true
+    }
+  ]
+}

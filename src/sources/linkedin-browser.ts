@@ -1,3 +1,4 @@
+import {discoverSemanticCards} from './linkedin-semantic.ts';
 import {activateFullCard} from './linkedin-selection.ts';
 import {identifyPage,currentSelectionEvidence} from './linkedin-identification.ts';
 import {cardPriority,cardTier} from './linkedin-card-priority.ts';
@@ -150,10 +151,18 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
    searchHistory.mark(q,loc);const bodyText=await p.locator('body').innerText({timeout:10000});const reported=resultCount(bodyText);if(reported!==null&&(i===0||total===null))total=reported;
    // Re-resolve on each page; the selector used for reading, scrolling and
    // clicking must be the same. Allow the rendered list a short time to mount.
-   let cardDiscovery=await p.evaluate(discoverCardSelector,cardSelector);guard();
+   const discover=async()=>{
+    const semantic=await p.evaluate(discoverSemanticCards,{expected:total===null?null:Math.max(0,Math.min(25,total-i*25))});guard();
+    if(semantic.mode==='semantic'||semantic.ambiguous)return semantic;
+    // Compatibility with verified legacy layouts and the older dynamic
+    // structural fallback (which also requires independent job cues).
+    const legacy=await p.evaluate(discoverCardSelector,cardSelector);guard();
+    return legacy.mode!=='unrecognized'?{...legacy,diagnostics:semantic.diagnostics}:semantic;
+   };
+   let cardDiscovery=await discover();guard();
    for(let attempt=0;attempt<2&&cardDiscovery.mode==='unrecognized'&&reported!==0;attempt++){
     await sleep(600);guard();checkAccess(200,p.url(),await p.locator('body').innerText({timeout:10000}));guard();
-    cardDiscovery=await p.evaluate(discoverCardSelector,cardSelector);guard();
+    cardDiscovery=await discover();guard();
    }
    activeCardSelector=cardDiscovery.selector;
    console.log(`[LinkedIn] Detector de tarjetas: ${cardDiscovery.mode} | ${cardDiscovery.count} reconocidas | ${cardDiscovery.reason}`);
@@ -258,10 +267,10 @@ export async function linkedinBrowser(c:any,dir:string,headless=false):Promise<J
    }
    coverage.push({query:q,location:loc,page:i+1,start:i*25,totalReported:total,pagesPlanned:planned,nextVisible,...scan,cardDiscovery,recognizedCards,ids,cardFallback,coverageWarning:full?(cardFallback?.complete?null:'identificación incompleta o total no verificable'):ids.length<=1?'0 o 1 ID reconocido: cobertura no verificada':cardFallback?'cobertura parcial: selección de tarjetas limitada':scan.coverageWarning});
    mkdirSync(dir,{recursive:true});writeFileSync(join(dir,'linkedin-coverage.json'),JSON.stringify({searches:coverage,queryCoverage,partial:true},null,2),{mode:0o600});
-   if(!ids.length){const body=await p.locator('body').innerText();guard();checkAccess(200,p.url(),body);stopReason=emptyPageReason(body,i+1,total);console.warn(`[LinkedIn] ${q}: ${stopReason}; se conservan los IDs anteriores`);if(!full||i+1>=planned)break;}
+   if(!ids.length&&!(full&&cardFallback?.complete)){const body=await p.locator('body').innerText();guard();checkAccess(200,p.url(),body);stopReason=emptyPageReason(body,i+1,total);console.warn(`[LinkedIn] ${q}: ${stopReason}; se conservan los IDs anteriores`);if(!full||i+1>=planned)break;}
    groups.push(ids);for(const id of ids){groupIds.add(id);if(!found.has(id))found.set(id,detailSearchUrl(actualUrl,id));}
    groupReport.ids=groupIds.size;
-   console.log(`[LinkedIn] ${q} / ${loc}: ${scan.initial} iniciales -> ${ids.length} tras recorrer lista; página ${i+1}; ${scan.scrollable?(scan.end?'fin del scroll alcanzado':'recorrido parcial'):'contenedor no identificado'}`);if(ids.length<=1)console.warn(`[LinkedIn] ${q}: cobertura no verificada`);await sleep(opt.delayMs);guard();
+   console.log(`[LinkedIn] ${q} / ${loc}: ${scan.initial} iniciales -> ${ids.length} tras recorrer lista; página ${i+1}; ${scan.scrollable?(scan.end?'fin del scroll alcanzado':'recorrido parcial'):'contenedor no identificado'}`);if(full?!cardFallback?.complete:ids.length<=1)console.warn(`[LinkedIn] ${q}: cobertura no verificada`);await sleep(opt.delayMs);guard();
    const expectedOnPage=total===null?null:Math.max(0,Math.min(25,total-i*25));
    consecutiveUnrecognized=recognizedCards===0&&ids.length<=1&&expectedOnPage!==null&&expectedOnPage>1?consecutiveUnrecognized+1:0;
    if(full&&consecutiveUnrecognized>=2){stopReason='detector sin tarjetas en dos páginas consecutivas; extracción parcial detenida';console.warn(`[LinkedIn] ${stopReason}. Revisar linkedin-coverage.json antes de repetir.`);break;}
